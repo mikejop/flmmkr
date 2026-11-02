@@ -168,7 +168,7 @@ function CarouselRow({ carousels, onOpen }: { carousels: FreeCarousel[]; onOpen:
   );
 }
 
-/** Fundo de um slide: imagem (cover ou contain) ou, sem imagem, o mosaico com as thumbnails dos vídeos. */
+/** Fundo de um slide: a imagem ocupando o banner inteiro ou, sem imagem, o mosaico com as thumbnails dos vídeos. */
 function SlideBackground({ slide, videos }: { slide: BannerSlide; videos: FreeVideo[] }) {
   if (!slide.image) {
     return (
@@ -181,14 +181,6 @@ function SlideBackground({ slide, videos }: { slide: BannerSlide; videos: FreeVi
           ))}
         </div>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_10%,rgba(0,113,227,0.25),transparent_55%)]" />
-      </div>
-    );
-  }
-  if (slide.fit === 'contain') {
-    return (
-      <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={slide.image} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
       </div>
     );
   }
@@ -235,17 +227,17 @@ function Banner({ videos, onPlay }: { videos: FreeVideo[]; onPlay: () => void })
             className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${i === active ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
           >
             <SlideBackground slide={slide} videos={videos} />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0c0d10] via-[#0c0d10]/70 to-[#0c0d10]/10" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0c0d10]/90 via-[#0c0d10]/30 to-transparent" />
-            {/* Imagem inteira (`contain`) por cima dos degradês: fica à direita no desktop e no alto no celular, longe do texto. */}
-            {slide.image && slide.fit === 'contain' && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={slide.image}
-                alt=""
-                className="absolute inset-x-0 top-[4%] mx-auto h-[52%] w-auto max-w-[92%] rounded-2xl object-contain shadow-2xl sm:h-[60%] landscape:inset-y-0 landscape:left-auto landscape:right-[4%] landscape:mx-0 landscape:my-auto landscape:h-[72%] landscape:max-w-[42%] lg:inset-y-0 lg:left-auto lg:right-[6%] lg:my-auto lg:h-[78%] lg:max-w-[48%]"
-              />
-            )}
+            {/* Mesmo degradê (de baixo e da esquerda) nos dois tipos de slide; na imagem ele é mais leve, para ela ficar nítida. */}
+            <div
+              className={`absolute inset-0 bg-gradient-to-t ${
+                slide.image ? 'from-[#0c0d10] via-[#0c0d10]/25 to-transparent' : 'from-[#0c0d10] via-[#0c0d10]/70 to-[#0c0d10]/10'
+              }`}
+            />
+            <div
+              className={`absolute inset-0 bg-gradient-to-r ${
+                slide.image ? 'from-[#0c0d10]/80 via-[#0c0d10]/10 to-transparent' : 'from-[#0c0d10]/90 via-[#0c0d10]/30 to-transparent'
+              }`}
+            />
 
             <div className="absolute inset-x-0 bottom-0 pb-14 sm:pb-16">
               <div className="mx-auto max-w-[1280px] px-4 sm:px-8 lg:px-12">

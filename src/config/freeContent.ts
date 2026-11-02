@@ -7,8 +7,6 @@ export type BannerSlide = {
   /** Imagem do slide. `null` = mosaico com as thumbnails dos vídeos. Tamanho ideal: 2400x1000; vertical 1080x1350 em `mobileImage`. */
   image: string | null;
   mobileImage?: string | null;
-  /** `cover` preenche o banner (corta as bordas); `contain` mostra a imagem inteira à direita, sobre uma cópia desfocada. */
-  fit?: 'cover' | 'contain';
   title: string;
   subtitle: string;
   /** Botão do slide. Sem `cta`, o botão é "Assistir o mais recente" (abre o vídeo mais novo no player). */
@@ -30,11 +28,10 @@ export const FREE_BANNER_SLIDES: BannerSlide[] = [
     subtitle:
       'Aulas, tutoriais e carrosséis gratuitos de color grading e direção de fotografia para editores, videomakers, cinegrafistas e estudantes de audiovisual.',
   },
-  // TESTE: Open Graph do Color Master Produto (720x630, por isso `contain`).
+  // TESTE: Open Graph do Color Master Produto. Ele tem 720x630: no banner largo é ampliado e corta em cima e embaixo.
   {
     id: 'color-master-produto',
     image: getMediaUrl('assets/produtos/color-grade-produto/opengraph.jpg'),
-    fit: 'contain',
     title: 'Color Master Produtos',
     subtitle: 'Masterclass de color grading para vídeos de produtos.',
     cta: { label: 'Conhecer a masterclass', href: '/colormasterproduto' },
