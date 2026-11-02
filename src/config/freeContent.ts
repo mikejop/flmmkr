@@ -178,14 +178,20 @@ export function sortedVideos(videos: FreeVideo[] = FREE_VIDEOS): FreeVideo[] {
 
 /**
  * Divide os vídeos em fileiras: no máximo 5, nunca todos numa fileira só, 4 por fileira enquanto couber.
- * Acima de 5 por fileira, arredonda para múltiplo de 5 (as colunas no desktop) para nenhum vídeo ficar sozinho numa linha.
- * 8 vídeos = 2 fileiras de 4; 30 vídeos = 3 fileiras de 10.
+ * A primeira fileira é sempre uma linha só (no máximo 5, as colunas do desktop): logo depois vêm os carrosséis.
+ * Nas outras, acima de 5 por fileira arredonda para múltiplo de 5, para nenhum vídeo ficar sozinho numa linha.
+ * 8 vídeos = 2 fileiras de 4; 30 vídeos = 5 + 10 + 10 + 5.
  */
 export function videoRows(videos: FreeVideo[]): FreeVideo[][] {
   if (videos.length <= 1) return [videos];
   let perRow = videos.length <= 4 ? Math.ceil(videos.length / 2) : Math.max(4, Math.ceil(videos.length / 5));
   if (perRow > 5) perRow = Math.ceil(perRow / 5) * 5;
-  const rows: FreeVideo[][] = [];
-  for (let i = 0; i < videos.length; i += perRow) rows.push(videos.slice(i, i + perRow));
+  const first = Math.min(perRow, 5);
+  const rest = videos.slice(first);
+  // As outras fileiras dividem o resto em até 4 (5 no total).
+  let restPerRow = Math.max(first, Math.ceil(rest.length / 4));
+  if (restPerRow > 5) restPerRow = Math.ceil(restPerRow / 5) * 5;
+  const rows: FreeVideo[][] = [videos.slice(0, first)];
+  for (let i = 0; i < rest.length; i += restPerRow) rows.push(rest.slice(i, i + restPerRow));
   return rows;
 }
