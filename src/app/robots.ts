@@ -5,6 +5,19 @@ import { SITE_CONFIG } from '@/config/siteConfig';
  * Next.js Robots.txt Generator
  * Configurado rigorosamente para Search Engines e IA Search/Citations (GEO/AEO).
  */
+// Área de membros, login, fluxo de senha e APIs: fora de todos os buscadores (inclusive Googlebot, que só lê o grupo dele).
+// /_next/ fica liberado: sem os arquivos de JS e CSS o Google não consegue montar a página para ler.
+const PRIVATE_PATHS = [
+  '/api/',
+  '/cmpmembers',
+  // `$` = só o endereço exato. Sem ele, a regra também bloqueava /conteudos (robots.txt compara pelo começo).
+  '/conteudo$',
+  '/conteudo/',
+  '/login',
+  '/primeiro-acesso',
+  '/definir-senha',
+];
+
 export default function robots(): MetadataRoute.Robots {
   const baseUrl = SITE_CONFIG.seo.url;
 
@@ -13,32 +26,19 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: [
-          '/api/',
-          '/cmpmembers',
-          // `$` = só o endereço exato. Sem ele, a regra também bloqueava /conteudos (robots.txt compara pelo começo).
-          '/conteudo$',
-          '/primeiro-acesso',
-          '/definir-senha',
-          '/_next/',
-        ],
+        disallow: PRIVATE_PATHS,
       },
       // 1. Buscadores Tradicionais (com foco explícito em Bingbot conforme Webmaster Guidelines)
       {
         userAgent: 'Bingbot',
         allow: '/',
-        disallow: [
-          '/api/',
-          '/cmpmembers',
-          '/conteudo$',
-          '/primeiro-acesso',
-          '/definir-senha',
-          '/_next/',
-        ],
+        disallow: PRIVATE_PATHS,
       },
       {
         userAgent: ['Googlebot', 'Applebot', 'DuckDuckBot', 'YandexBot'],
         allow: '/',
+        // /api/ liberado aqui: ao montar a página, o Google busca o preço atual em /api/offer-timer (bloqueado, ele leria o preço padrão).
+        disallow: PRIVATE_PATHS.filter((p) => p !== '/api/'),
       },
       // 2. Assistentes e Buscadores com IA (Citação, Busca em Tempo Real e GEO)
       {
@@ -53,6 +53,7 @@ export default function robots(): MetadataRoute.Robots {
           'MistralAI-User',  // Le Chat (Mistral) buscando páginas para responder
         ],
         allow: '/',
+        disallow: PRIVATE_PATHS,
       },
       // 3. Crawlers de TREINAMENTO de modelos de IA: bloqueados (as IAs de busca acima continuam liberadas).
       {

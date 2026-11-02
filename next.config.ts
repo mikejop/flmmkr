@@ -136,7 +136,11 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/:area(cmpmembers|conteudo|login|primeiro-acesso|definir-senha)/:path*',
-        headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
+        // noindex: a área de membros nunca entra no Google, mesmo que algum link externo aponte para ela.
+        headers: [
+          { key: 'Cache-Control', value: 'private, no-store' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
       },
       {
         source: '/:area(cmpmembers|conteudo|login|primeiro-acesso|definir-senha)',

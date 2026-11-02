@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { detectSocialBrowser, SocialPlatform } from '@/utils/detectBrowser';
 import { SocialLanding } from '@/components/SocialLanding';
 import { OfficialLanding } from '@/components/OfficialLanding';
@@ -16,18 +15,18 @@ export const MainClientSwitcher: React.FC<MainClientSwitcherProps> = ({
   initialPlatform = 'other',
   initialIsInApp = false
 }) => {
-  const searchParams = useSearchParams();
-  const viewParam = searchParams.get('view'); // 'social' | 'official' | null
-
+  // A URL é lida só no navegador (não com useSearchParams): assim o servidor já entrega a landing oficial com todo o texto,
+  // que é o que o Google lê. Quem vem do Instagram/TikTok troca para a versão social logo ao abrir, como antes.
   const [platform, setPlatform] = useState<SocialPlatform>(initialPlatform);
   const [isInApp, setIsInApp] = useState<boolean>(initialIsInApp);
-  const [overrideView, setOverrideView] = useState<'social' | 'official' | null>(
-    viewParam === 'social' || viewParam === 'official' ? viewParam : null
-  );
+  const [overrideView, setOverrideView] = useState<'social' | 'official' | null>(null);
+  const [isLoginRequested, setIsLoginRequested] = useState(false);
 
   useEffect(() => {
     // Executa detecção no client-side para garantir suporte caso o header do server não esteja completo
     const detected = detectSocialBrowser();
+    // User agent e URL só existem no navegador: a escolha da versão acontece depois da hidratação.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPlatform(detected.platform);
     setIsInApp(detected.isInAppBrowser);
 
@@ -35,17 +34,15 @@ export const MainClientSwitcher: React.FC<MainClientSwitcherProps> = ({
       platform: detected.platform,
       is_in_app: detected.isInAppBrowser
     });
+
+    // ?view=social|official escolhe a versão; ?login=true abre a oficial com o login
+    const params = new URLSearchParams(window.location.search);
+    const viewParam = params.get('view');
+    if (viewParam === 'social' || viewParam === 'official') setOverrideView(viewParam);
+    setIsLoginRequested(params.get('login') === 'true');
   }, []);
 
-  // Atualiza override caso o parâmetro de busca mude
-  useEffect(() => {
-    if (viewParam === 'social' || viewParam === 'official') {
-      setOverrideView(viewParam);
-    }
-  }, [viewParam]);
-
   // Se o usuário solicitou login pela URL (?login=true), direciona para a visualização oficial com modal
-  const isLoginRequested = searchParams.get('login') === 'true';
   if (isLoginRequested) {
     return (
       <OfficialLanding
