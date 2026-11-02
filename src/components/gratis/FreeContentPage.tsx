@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Play, X, Images } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Play, X, Images } from 'lucide-react';
 import { YouTubeIcon } from '@/components/SocialIcons';
 import {
   FREE_BANNER,
@@ -62,7 +62,7 @@ function RowTitle({ children, count }: { children: React.ReactNode; count?: numb
 
 function VideoCard({ video, active, onSelect }: { video: FreeVideo; active: boolean; onSelect: () => void }) {
   return (
-    <button type="button" onClick={onSelect} className="group self-start text-left outline-none" aria-label={`Assistir: ${video.title}`}>
+    <button type="button" onClick={onSelect} className="group w-full self-start text-left outline-none" aria-label={`Assistir: ${video.title}`}>
       <div
         className={`relative aspect-video overflow-hidden rounded-2xl border bg-[#16161a] shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:shadow-2xl group-focus-visible:ring-2 group-focus-visible:ring-[#0071e3] ${
           active ? 'border-[#0071e3] ring-2 ring-[#0071e3]' : 'border-white/10'
@@ -198,6 +198,7 @@ export function FreeContentPage({
   const [playing, setPlaying] = useState<FreeVideo | null>(null);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
 
   const play = useCallback((v: FreeVideo) => {
@@ -221,14 +222,17 @@ export function FreeContentPage({
 
   const renderVideoRow = (row: FreeVideo[], i: number) => (
     <section key={`videos-${i}`} className="mt-10 first:mt-0 sm:mt-12">
-      {/* Da 4ª fileira em diante não repete o título: continua "Do arquivo". */}
-      {i <= 2 && <RowTitle>{i === 0 ? 'Novos no canal' : i === 1 ? 'Mais vídeos' : 'Do arquivo'}</RowTitle>}
+      {/* Da 3ª fileira em diante as fileiras ficam dentro de "Do arquivo", sem título próprio. */}
+      {i <= 1 && <RowTitle>{i === 0 ? 'Novos no canal' : 'Mais vídeos'}</RowTitle>}
+      {/* Celular e tablet: fileira com arraste para o lado (2 vídeos na tela do celular). Desktop: grade. */}
       <div
-        className="grid grid-cols-1 gap-x-4 gap-y-7 px-4 min-[520px]:grid-cols-2 sm:px-8 lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))] lg:px-12"
+        className="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 pt-1 [scrollbar-width:none] sm:scroll-px-8 sm:gap-4 sm:px-8 lg:grid lg:snap-none lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))] lg:gap-x-4 lg:gap-y-7 lg:overflow-visible lg:px-12 lg:pb-0 [&::-webkit-scrollbar]:hidden"
         style={{ '--cols': Math.min(row.length, 5) } as React.CSSProperties}
       >
         {row.map((v) => (
-          <VideoCard key={v.id} video={v} active={playing?.id === v.id} onSelect={() => play(v)} />
+          <div key={v.id} className="w-[calc((100vw-2.75rem)/2.15)] shrink-0 snap-start sm:w-[calc((100vw-5rem)/3.2)] lg:w-auto">
+            <VideoCard video={v} active={playing?.id === v.id} onSelect={() => play(v)} />
+          </div>
         ))}
       </div>
     </section>
@@ -293,7 +297,34 @@ export function FreeContentPage({
             </section>
           )}
 
-          {rows.slice(1).map((row, i) => renderVideoRow(row, i + 1))}
+          {rows.slice(1, 2).map((row) => renderVideoRow(row, 1))}
+
+          {/* "Do arquivo" começa fechado: os vídeos mais antigos só aparecem quando a pessoa abre. */}
+          {rows.length > 2 && (
+            <section className="mt-10 sm:mt-12">
+              <h2 className="px-4 sm:px-8 lg:px-12">
+                <button
+                  type="button"
+                  onClick={() => setArchiveOpen((o) => !o)}
+                  aria-expanded={archiveOpen}
+                  aria-controls="do-arquivo"
+                  className="group flex w-full items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left text-lg font-semibold tracking-tight text-white transition hover:bg-white/[0.06] sm:text-xl"
+                >
+                  Do arquivo
+                  <span className="text-sm font-normal text-white/35">{rows.slice(2).flat().length}</span>
+                  <span className="ml-auto flex items-center gap-1 text-xs font-medium text-white/60 group-hover:text-white">
+                    {archiveOpen ? 'Ocultar' : 'Mostrar'}
+                    <ChevronDown className={`h-4 w-4 transition-transform ${archiveOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+                  </span>
+                </button>
+              </h2>
+              {archiveOpen && (
+                <div id="do-arquivo" className="mt-4">
+                  {rows.slice(2).map((row, i) => renderVideoRow(row, i + 2))}
+                </div>
+              )}
+            </section>
+          )}
         </div>
       </main>
 
