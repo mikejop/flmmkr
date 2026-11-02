@@ -27,7 +27,7 @@ const PROMO_MS = 5000;
 const promoTimes = (duration: number) =>
   duration >= 240 ? [0.25, 0.5, 0.75].map((f) => f * duration) : duration > 30 ? [30] : [];
 
-/** Botão azul no canto inferior direito do player: entra e sai com GSAP (acelera e desacelera). */
+/** Botão azul no canto superior direito da tela, logo abaixo do menu (também em tela cheia): entra e sai com GSAP (acelera e desacelera). */
 function PromoButton({ onHidden }: { onHidden: () => void }) {
   const ref = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
@@ -35,8 +35,8 @@ function PromoButton({ onHidden }: { onHidden: () => void }) {
     if (!el) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tl = gsap.timeline({ onComplete: onHidden });
-    tl.fromTo(el, { autoAlpha: 0, y: 24, scale: 0.92 }, { autoAlpha: 1, y: 0, scale: 1, duration: reduce ? 0 : 0.8, ease: 'power3.inOut' })
-      .to(el, { autoAlpha: 0, y: 16, scale: 0.96, duration: reduce ? 0 : 0.7, ease: 'power2.inOut' }, PROMO_MS / 1000 - (reduce ? 0 : 0.7));
+    tl.fromTo(el, { autoAlpha: 0, y: -24, scale: 0.92 }, { autoAlpha: 1, y: 0, scale: 1, duration: reduce ? 0 : 0.8, ease: 'power3.inOut' })
+      .to(el, { autoAlpha: 0, y: -16, scale: 0.96, duration: reduce ? 0 : 0.7, ease: 'power2.inOut' }, PROMO_MS / 1000 - (reduce ? 0 : 0.7));
     return () => {
       tl.kill();
     };
@@ -48,7 +48,7 @@ function PromoButton({ onHidden }: { onHidden: () => void }) {
       href={COLOR_MASTER_HREF}
       prefetch
       style={{ visibility: 'hidden' }}
-      className="absolute bottom-20 right-3 z-20 flex items-center gap-2 rounded-full bg-[#0071e3] py-2.5 pl-4 pr-3 text-xs font-semibold text-white shadow-lg shadow-black/40 transition-colors hover:bg-[#0077ed] sm:bottom-24 sm:right-5 sm:text-sm"
+      className="fixed right-4 top-[4.25rem] z-[60] flex items-center gap-2 rounded-full bg-[#0071e3] py-3 pl-5 pr-4 text-sm font-semibold text-white shadow-lg shadow-black/40 transition-colors hover:bg-[#0077ed] sm:right-6 sm:top-[4.75rem]"
     >
       Black November: Color Master® com {BN_PERCENT_OFF}% OFF <ChevronRight className="h-4 w-4" aria-hidden="true" />
     </Link>
