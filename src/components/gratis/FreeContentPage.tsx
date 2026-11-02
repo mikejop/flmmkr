@@ -9,7 +9,7 @@ import {
   FREE_VIDEO_CHAPTERS,
   YT_THUMB,
   sortedVideos,
-  videoRows,
+  videoGroups,
   type FreeCarousel,
   type FreeChapter,
   type FreeVideo,
@@ -196,7 +196,7 @@ export function FreeContentPage({
   const videos = useMemo(() => sortedVideos(channelVideos?.length ? channelVideos : undefined), [channelVideos]);
   // Capítulos escritos à mão em FREE_VIDEO_CHAPTERS valem mais que os lidos da descrição.
   const chapters = useMemo(() => ({ ...channelChapters, ...FREE_VIDEO_CHAPTERS }), [channelChapters]);
-  const rows = useMemo(() => videoRows(videos), [videos]);
+  const groups = useMemo(() => videoGroups(videos), [videos]);
   const [playing, setPlaying] = useState<FreeVideo | null>(null);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -222,10 +222,9 @@ export function FreeContentPage({
     return () => window.removeEventListener('keydown', onKey);
   }, [playing, lightbox]);
 
-  const renderVideoRow = (row: FreeVideo[], i: number) => (
-    <section key={`videos-${i}`} className="mt-10 first:mt-0 sm:mt-12">
-      {/* Da 3ª fileira em diante as fileiras ficam dentro de "Do arquivo", sem título próprio. */}
-      {i <= 1 && <RowTitle>{i === 0 ? 'Novos no canal' : 'Mais vídeos'}</RowTitle>}
+  const renderVideoRow = (row: FreeVideo[], title?: string, id?: string, count?: number) => (
+    <section key={id ?? title} id={id} className="mt-10 scroll-mt-16 first:mt-0 sm:mt-12">
+      {title && <RowTitle count={count}>{title}</RowTitle>}
       {/* Celular e tablet: fileira com arraste para o lado (2 vídeos na tela do celular). Desktop: grade. */}
       <div
         className="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 pt-1 [scrollbar-width:none] sm:scroll-px-8 sm:gap-4 sm:px-8 lg:grid lg:snap-none lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))] lg:gap-x-4 lg:gap-y-7 lg:overflow-visible lg:px-12 lg:pb-0 [&::-webkit-scrollbar]:hidden"
@@ -290,8 +289,8 @@ export function FreeContentPage({
 
         {/* Conteúdo numa coluna de no máximo 1280px, centralizada em telas maiores. */}
         <div className="relative z-10 mx-auto max-w-[1280px] pt-6 sm:pt-8">
-          {/* 1ª fileira: vídeos · 2ª: carrosséis (sempre) · demais: vídeos */}
-          {rows.slice(0, 1).map(renderVideoRow)}
+          {/* Novos no canal · Carrosséis (sempre em 2º) · seções por assunto · Mais vídeos · Do arquivo (recolhido) */}
+          {groups.latest.length > 0 && renderVideoRow(groups.latest, 'Novos no canal')}
 
           {FREE_CAROUSELS.length > 0 && (
             <section className="mt-10 sm:mt-12">
@@ -300,10 +299,12 @@ export function FreeContentPage({
             </section>
           )}
 
-          {rows.slice(1, 2).map((row) => renderVideoRow(row, 1))}
+          {groups.sections.map((sec) => renderVideoRow(sec.videos, sec.title, sec.id, sec.videos.length))}
+
+          {groups.more.length > 0 && renderVideoRow(groups.more, 'Mais vídeos')}
 
           {/* "Do arquivo" começa fechado: os vídeos mais antigos só aparecem quando a pessoa abre. */}
-          {rows.length > 2 && (
+          {groups.archive.length > 0 && (
             <section className="mt-10 sm:mt-12">
               <h2 className="px-4 sm:px-8 lg:px-12">
                 <button
@@ -314,13 +315,13 @@ export function FreeContentPage({
                   className="group inline-flex items-center gap-1.5 text-sm font-medium text-white/50 transition hover:text-white"
                 >
                   Do arquivo
-                  <span className="text-white/30">{rows.slice(2).flat().length}</span>
+                  <span className="text-white/30">{groups.archive.length}</span>
                   <ChevronDown className={`h-4 w-4 transition-transform ${archiveOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
               </h2>
               {archiveOpen && (
                 <div id="do-arquivo" className="mt-4">
-                  {rows.slice(2).map((row, i) => renderVideoRow(row, i + 2))}
+                  {renderVideoRow(groups.archive, undefined, 'do-arquivo-videos')}
                 </div>
               )}
             </section>
