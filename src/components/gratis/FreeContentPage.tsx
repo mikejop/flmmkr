@@ -371,8 +371,8 @@ export function FreeContentPage({
     (v: FreeVideo) => {
       const on = colorMasterAdsOn();
       setAdsOn(on);
-      if (on) setAd({ kind: 'pre', video: v });
-      else start(v);
+      setAd(on ? { kind: 'pre', video: v } : null);
+      start(v);
     },
     [start]
   );
@@ -417,29 +417,27 @@ export function FreeContentPage({
         }}
       />
       <LoginModal isOpen={loginOpen} onClose={() => setLoginOpen(false)} />
-      {ad && (
-        <ColorMasterAd
-          key={ad.kind === 'pre' ? `pre-${ad.video.id}` : 'post'}
-          countdown={ad.kind === 'pre'}
-          onDone={() => {
-            setAd(null);
-            if (ad.kind === 'pre') start(ad.video);
-          }}
-        />
-      )}
 
       <main>
         <section ref={heroRef} className="scroll-mt-13">
           {playing ? (
             <div className="bg-black px-0 pb-6 pt-4 sm:px-8 sm:pt-6 lg:px-12">
               <div className="mx-auto w-full max-w-[min(100%,1280px,calc((100svh-14rem)*16/9))] landscape:max-lg:max-w-[min(100%,calc((100svh-1rem)*16/9))]">
-                <YouTubePlayer
-                  videoId={playing.id}
-                  title={playing.title}
-                  chapters={chapters[playing.id]}
-                  promo={adsOn}
-                  onEnded={adsOn ? () => setAd({ kind: 'post' }) : undefined}
-                />
+                {/* Anúncio antes do vídeo: ocupa o lugar do player; o player só monta (e começa) quando ele acaba. */}
+                {ad?.kind === 'pre' ? (
+                  <div className="relative aspect-video w-full overflow-hidden bg-black sm:rounded-3xl">
+                    <ColorMasterAd key={ad.video.id} countdown onDone={() => setAd(null)} />
+                  </div>
+                ) : (
+                  <YouTubePlayer
+                    videoId={playing.id}
+                    title={playing.title}
+                    chapters={chapters[playing.id]}
+                    promo={adsOn}
+                    onEnded={adsOn ? () => setAd({ kind: 'post' }) : undefined}
+                    overlay={ad?.kind === 'post' ? <ColorMasterAd countdown={false} onDone={() => setAd(null)} /> : null}
+                  />
+                )}
                 <div className="mt-4 flex items-start gap-3 px-4 sm:px-0">
                   <div className="min-w-0 flex-1">
                     <h1 className="text-lg font-semibold leading-snug sm:text-2xl">{playing.title}</h1>

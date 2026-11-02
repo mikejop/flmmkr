@@ -104,32 +104,31 @@ export function SiteHeader({
         >
           <a href={`${hrefBase}#inicio`} onClick={() => setMobileMenuOpen(false)} className="block text-sm font-medium text-white/80 py-1">Início</a>
           <a href={`${hrefBase}#treinamentos`} onClick={() => setMobileMenuOpen(false)} className="block text-sm font-medium text-white/80 py-1">Treinamentos</a>
-          <div className="pt-3 border-t border-white/10 flex items-end gap-3">
-            {/* Social icons on mobile */}
-            {SITE_CONFIG.social.map((soc) => (
-              <a
-                key={soc.name}
-                href={soc.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={soc.name}
-                className="w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-white/50 hover:text-white hover:border-white/40 transition-all"
-              >
-                {soc.name === 'Instagram' && <InstagramIcon className="w-3.5 h-3.5" />}
-                {soc.name === 'YouTube' && <YouTubeIcon className="w-3.5 h-3.5" />}
-                {soc.name === 'TikTok' && <TikTokIcon className="w-3.5 h-3.5" />}
-              </a>
-            ))}
-            {/* Plugins e Conteúdos grátis empilhados em cima do Acessar, todos da mesma largura */}
-            <div className="ml-auto flex w-44 flex-col gap-2 text-center">
-              <a href="/plugins" onClick={() => setMobileMenuOpen(false)} className="px-4 py-2 rounded-full border border-white/15 bg-white/[0.06] text-sm font-medium text-white">Plugins</a>
-              <a href="/conteudos" onClick={() => setMobileMenuOpen(false)} className="px-4 py-2 rounded-full border border-white/15 bg-white/[0.06] text-sm font-medium text-white">Conteúdos grátis</a>
-              <button
-                onClick={() => { setMobileMenuOpen(false); onAccess(); }}
-                className="px-5 py-2 rounded-full bg-[#0071e3] text-white text-sm font-semibold shadow-[0_2px_12px_rgba(0,113,227,0.35)]"
-              >
-                Acessar
-              </button>
+          <a href="/plugins" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-medium text-white/80 py-1">Plugins</a>
+          <a href="/conteudos" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-medium text-white/80 py-1">Conteúdos grátis</a>
+          {/* Acessar à esquerda e redes sociais à direita */}
+          <div className="pt-3 border-t border-white/10 flex items-center gap-3">
+            <button
+              onClick={() => { setMobileMenuOpen(false); onAccess(); }}
+              className="px-5 py-2 rounded-full bg-[#0071e3] text-white text-xs font-semibold shadow-[0_2px_12px_rgba(0,113,227,0.35)]"
+            >
+              Acessar
+            </button>
+            <div className="ml-auto flex items-center gap-3">
+              {SITE_CONFIG.social.map((soc) => (
+                <a
+                  key={soc.name}
+                  href={soc.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={soc.name}
+                  className="w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-white/50 hover:text-white hover:border-white/40 transition-all"
+                >
+                  {soc.name === 'Instagram' && <InstagramIcon className="w-3.5 h-3.5" />}
+                  {soc.name === 'YouTube' && <YouTubeIcon className="w-3.5 h-3.5" />}
+                  {soc.name === 'TikTok' && <TikTokIcon className="w-3.5 h-3.5" />}
+                </a>
+              ))}
             </div>
           </div>
         </div>

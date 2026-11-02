@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import TurnstileWidget from '@/components/TurnstileWidget';
 import { maskPhone } from '@/utils/prisma2Lead';
@@ -9,7 +9,7 @@ import styles from './BlackNovember.module.css';
 
 /** Amarelo quase laranja (mais amarelo que laranja). */
 export const BN_YELLOW = '#FFC21A';
-const BN_RED = '#E3262E';
+export const BN_RED = '#E3262E';
 
 export const BN_REGULAR_PRICE = 195;
 export const BN_PRICE = 95;
@@ -178,7 +178,7 @@ function SignupForm() {
  * ou antes ao clicar fora ou no X. Se a pessoa interagir com o modal (tocar, clicar, digitar), ele fica aberto.
  * Durante a campanha ele aparece sem cronômetro (o tempo da pessoa fica no aviso da página).
  */
-export function BlackNovemberModal({ stage, active, onClose, onBuy, buyLabel, corner: Corner }: {
+export function BlackNovemberModal({ stage, active, onClose, onBuy, buyLabel }: {
   stage: Stage;
   /** false enquanto o preloader ainda cobre a tela: os 5 s só começam a contar quando o anúncio fica visível. */
   active: boolean;
@@ -186,8 +186,6 @@ export function BlackNovemberModal({ stage, active, onClose, onBuy, buyLabel, co
   onBuy: () => void;
   /** Texto do botão quando há cupom aplicado (ex.: "Garantir Acesso com o cupom WESLEY"). */
   buyLabel?: string | null;
-  /** Conteúdo no canto inferior direito da tela (ex.: contador antes do vídeo em /conteudos). Recebe a função que fecha o modal. */
-  corner?: React.ComponentType<{ close: () => void }>;
 }) {
   const [visible, setVisible] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -207,7 +205,6 @@ export function BlackNovemberModal({ stage, active, onClose, onBuy, buyLabel, co
   useEffect(() => {
     closeRef.current = close;
   });
-  const requestClose = useCallback(() => closeRef.current(), []);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setVisible(true));
@@ -259,12 +256,6 @@ export function BlackNovemberModal({ stage, active, onClose, onBuy, buyLabel, co
         </div>
       </div>
 
-      {Corner && (
-        <div className="absolute bottom-4 right-4 z-10 sm:bottom-6 sm:right-6" onClick={(e) => e.stopPropagation()}>
-          <Corner close={requestClose} />
-        </div>
-      )}
-
       <div className="absolute inset-0 flex items-center justify-center p-4">
         <div
           role="dialog"
@@ -309,7 +300,7 @@ export function BlackNovemberModal({ stage, active, onClose, onBuy, buyLabel, co
             <>
               <p className="mb-2 text-xs sm:text-sm uppercase tracking-[0.28em]" style={{ color: BN_YELLOW }}>Começou!</p>
               <div className="inline-block border px-4 py-1.5 text-sm sm:text-base uppercase tracking-[0.14em]" style={{ borderColor: BN_RED }}>
-                Até 30/11 às 23:59
+                Tempo limitado
               </div>
             </>
           )}
