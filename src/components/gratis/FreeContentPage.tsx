@@ -227,9 +227,10 @@ function Banner({ videos, onPlay }: { videos: FreeVideo[]; onPlay: () => void })
     return () => clearTimeout(id);
   }, [active, paused, slides.length]);
 
+  // Do tamanho da coluna geral (1280px). No computador fica em 16:9, a proporção das artes, para a imagem aparecer inteira.
   return (
     <div
-      className="relative h-[78svh] min-h-[460px] max-h-[880px] overflow-hidden landscape:max-lg:h-[100svh] landscape:max-lg:min-h-[320px]"
+      className="relative mx-auto h-[78svh] min-h-[460px] max-h-[880px] max-w-[1280px] overflow-hidden landscape:max-lg:h-[100svh] landscape:max-lg:min-h-[320px] lg:aspect-video lg:h-auto min-[1280px]:mt-6 min-[1280px]:rounded-3xl"
       aria-roledescription="carrossel"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
