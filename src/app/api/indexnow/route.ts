@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
     `${baseUrl}/cursos`,
     `${baseUrl}/conteudos`,
     `${baseUrl}/links`,
-    ...PRODUCTS.map(p => `${baseUrl}${p.url}`),
+    ...PRODUCTS.filter(p => p.isAvailable).map(p => `${baseUrl}${p.url}`),
     ...(LESSON_SEO_PUBLISHED
       ? [`${baseUrl}/aulas`, ...LESSON_SEO.map(l => `${baseUrl}/aulas/${l.moduleSlug}/${l.slug}`)]
       : [])

@@ -85,11 +85,12 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       images: [ogImage],
       creator: '@mike_flmmkr',
     },
+    // Produto fora de venda não vai para o Google (página com pouco texto); volta sozinho quando isAvailable for true.
     robots: {
-      index: true,
+      index: product.isAvailable,
       follow: true,
       googleBot: {
-        index: true,
+        index: product.isAvailable,
         follow: true,
         'max-video-preview': -1,
         'max-image-preview': 'large',

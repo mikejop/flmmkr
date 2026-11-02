@@ -64,13 +64,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const productPages: MetadataRoute.Sitemap = PRODUCTS.map((product) => {
+  // Só produtos à venda: os fora de venda ficam fora do Google (noindex na página).
+  const productPages: MetadataRoute.Sitemap = PRODUCTS.filter((product) => product.isAvailable).map((product) => {
     const isMainProduct = product.slug === 'color-master-produto';
     return {
       url: `${baseUrl}${product.url}`,
       lastModified: lastModDate,
       changeFrequency: isMainProduct ? 'daily' : 'weekly',
-      priority: isMainProduct ? 1.0 : product.isAvailable ? 0.8 : 0.6,
+      priority: isMainProduct ? 1.0 : 0.8,
     };
   });
 
