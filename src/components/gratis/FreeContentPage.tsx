@@ -221,7 +221,8 @@ export function FreeContentPage({
 
   const renderVideoRow = (row: FreeVideo[], i: number) => (
     <section key={`videos-${i}`} className="mt-10 first:mt-0 sm:mt-12">
-      <RowTitle>{i === 0 ? 'Novos no canal' : i === 1 ? 'Mais vídeos' : 'Do arquivo'}</RowTitle>
+      {/* Da 4ª fileira em diante não repete o título: continua "Do arquivo". */}
+      {i <= 2 && <RowTitle>{i === 0 ? 'Novos no canal' : i === 1 ? 'Mais vídeos' : 'Do arquivo'}</RowTitle>}
       <div
         className="grid grid-cols-1 gap-x-4 gap-y-7 px-4 min-[520px]:grid-cols-2 sm:px-8 lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))] lg:px-12"
         style={{ '--cols': Math.min(row.length, 5) } as React.CSSProperties}
