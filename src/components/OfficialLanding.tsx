@@ -14,6 +14,7 @@ import { DockCarousel } from '@/components/DockCarousel';
 import { ReticulaBackground } from '@/components/ReticulaBackground';
 import { getRandomAuthorPhotos, AuthorPhotoPair } from '@/utils/authorPhotos';
 import { LoginModal } from '@/components/LoginModal';
+import { SiteHeader } from '@/components/SiteHeader';
 import {
   Play,
   Film,
@@ -24,9 +25,7 @@ import {
   ChevronDown,
   ChevronUp,
   Check,
-  Award,
-  Menu,
-  X
+  Award
 } from 'lucide-react';
 
 interface OfficialLandingProps {
@@ -56,7 +55,6 @@ export const OfficialLanding: React.FC<OfficialLandingProps> = ({
   });
   const [logos, setLogos] = useState<{ name: string; src: string }[]>(PRODUTORAS_LOGOS);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [loginModalOpen, setLoginModalOpen] = useState<boolean>(false);
   // "Acessar": se já existe sessão válida neste navegador (outra aba), entra direto; senão abre o login.
   const openAccess = async () => {
@@ -126,121 +124,7 @@ export const OfficialLanding: React.FC<OfficialLandingProps> = ({
       {/* Login Modal */}
       <LoginModal isOpen={loginModalOpen} onClose={() => setLoginModalOpen(false)} />
 
-      {/* Glassmorphism Header Navigation — Dark Glass */}
-      <header className="sticky top-0 z-50 w-full border-b border-white/10 shadow-[0_8px_32px_-4px_rgba(0,0,0,0.5)] transition-all duration-300"
-        style={{ background: 'rgba(14,14,18,0.72)', backdropFilter: 'blur(28px) saturate(180%)', WebkitBackdropFilter: 'blur(28px) saturate(180%)' }}
-      >
-        {/* Top specular rim */}
-        <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none z-20" />
-
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-13 flex items-center justify-between">
-          {/* Brand Logo */}
-          <a
-            href="#inicio"
-            className="font-semibold text-sm tracking-tight text-white hover:opacity-75 transition-opacity"
-          >
-            FLMMKR
-          </a>
-
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 text-xs font-medium text-white/60">
-            <a href="#inicio" className="px-3 py-1 rounded-full hover:text-white hover:bg-white/10 transition-all">
-              Início
-            </a>
-            <a href="#treinamentos" className="px-3 py-1 rounded-full hover:text-white hover:bg-white/10 transition-all">
-              Treinamentos
-            </a>
-            <a href="#sobre" className="px-3 py-1 rounded-full hover:text-white hover:bg-white/10 transition-all">
-              Sobre
-            </a>
-            <a href="#diferenciais" className="px-3 py-1 rounded-full hover:text-white hover:bg-white/10 transition-all">
-              Diferenciais
-            </a>
-            <a href="#faq" className="px-3 py-1 rounded-full hover:text-white hover:bg-white/10 transition-all">
-              FAQ
-            </a>
-          </nav>
-
-          {/* Right Side: Social Icons + Acessar button */}
-          <div className="hidden md:flex items-center gap-3">
-            {/* Social Icons */}
-            <div className="flex items-center gap-1.5 mr-1">
-              {SITE_CONFIG.social.map((soc) => (
-                <a
-                  key={soc.name}
-                  href={soc.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => handleSocialClick(soc.name)}
-                  aria-label={soc.name}
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-all"
-                >
-                  {soc.name === 'Instagram' && <InstagramIcon className="w-3.5 h-3.5" />}
-                  {soc.name === 'YouTube' && <YouTubeIcon className="w-3.5 h-3.5" />}
-                  {soc.name === 'TikTok' && <TikTokIcon className="w-3.5 h-3.5" />}
-                </a>
-              ))}
-            </div>
-
-            {/* Separator */}
-            <div className="w-px h-4 bg-white/15" />
-
-            {/* Acessar button */}
-            <button
-              onClick={() => { void openAccess(); }}
-              className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold shadow-[0_2px_12px_rgba(0,113,227,0.4),inset_0_1px_1px_rgba(255,255,255,0.3)] transition-all active:scale-95"
-            >
-              Acessar
-            </button>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-1.5 text-white/60 hover:text-white focus:outline-none"
-            aria-label="Menu"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
-
-        {/* Mobile Dropdown — Dark Glass */}
-        {mobileMenuOpen && (
-          <div
-            className="md:hidden border-b border-white/10 px-4 py-4 space-y-3 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
-            style={{ background: 'rgba(14,14,18,0.88)', backdropFilter: 'blur(28px)', WebkitBackdropFilter: 'blur(28px)' }}
-          >
-            <a href="#inicio" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-medium text-white/80 py-1">Início</a>
-            <a href="#treinamentos" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-medium text-white/80 py-1">Treinamentos</a>
-            <a href="#sobre" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-medium text-white/80 py-1">Sobre</a>
-            <a href="#diferenciais" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-medium text-white/80 py-1">Diferenciais</a>
-            <a href="#faq" onClick={() => setMobileMenuOpen(false)} className="block text-sm font-medium text-white/80 py-1">FAQ</a>
-            <div className="pt-3 border-t border-white/10 flex items-center gap-3">
-              {/* Social icons on mobile */}
-              {SITE_CONFIG.social.map((soc) => (
-                <a
-                  key={soc.name}
-                  href={soc.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={soc.name}
-                  className="w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-white/50 hover:text-white hover:border-white/40 transition-all"
-                >
-                  {soc.name === 'Instagram' && <InstagramIcon className="w-3.5 h-3.5" />}
-                  {soc.name === 'YouTube' && <YouTubeIcon className="w-3.5 h-3.5" />}
-                  {soc.name === 'TikTok' && <TikTokIcon className="w-3.5 h-3.5" />}
-                </a>
-              ))}
-              <button
-                onClick={() => { setMobileMenuOpen(false); void openAccess(); }}
-                className="ml-auto px-5 py-2 rounded-full bg-[#0071e3] text-white text-xs font-semibold shadow-[0_2px_12px_rgba(0,113,227,0.35)]"
-              >
-                Acessar
-              </button>
-            </div>
-          </div>
-        )}
-      </header>
+      <SiteHeader onAccess={() => { void openAccess(); }} onSocialClick={handleSocialClick} />
 
       {/* FULLSCREEN HERO SECTION WITH PURE BACKGROUND VIDEO & ANIMATED SCROLL INDICATOR */}
       <section id="inicio" className="relative z-10 min-h-screen h-screen w-full flex flex-col justify-between items-center overflow-hidden pt-12 pb-20 md:pb-24 px-4 sm:px-6 lg:px-8 text-center bg-black snap-start snap-always scroll-mt-11">

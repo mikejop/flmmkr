@@ -4,7 +4,7 @@ const PANDA = 'https://*.pandavideo.com.br https://player.pandavideo.com.br http
 const ASAAS = 'https://*.asaas.com';
 const TURNSTILE = 'https://challenges.cloudflare.com';
 const YOUTUBE = 'https://www.youtube-nocookie.com https://www.youtube.com';
-// Thumbnails dos vídeos do YouTube (página /gratis).
+// Thumbnails dos vídeos do YouTube (página /conteudos).
 const YOUTUBE_IMG = 'https://i.ytimg.com https://img.youtube.com';
 
 export const CSP_REPORT_PATH = '/api/security/csp-report';

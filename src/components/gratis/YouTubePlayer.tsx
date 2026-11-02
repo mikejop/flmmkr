@@ -14,7 +14,7 @@ import {
   Minimize,
   Check,
 } from 'lucide-react';
-import { YT_THUMB } from '@/config/freeContent';
+import { YT_THUMB, type FreeChapter } from '@/config/freeContent';
 
 /** Parte da YouTube IFrame API usada aqui (https://developers.google.com/youtube/iframe_api_reference). */
 type YTPlayer = {
@@ -30,6 +30,9 @@ type YTPlayer = {
   getPlaybackRate(): number;
   getAvailablePlaybackRates(): number[];
   getPlaybackQuality(): string;
+  getAvailableQualityLevels(): string[];
+  // Sem efeito desde 2019 (o YouTube ignora), mas não custa pedir.
+  setPlaybackQuality(q: string): void;
   mute(): void;
   unMute(): void;
   isMuted(): boolean;
@@ -70,6 +73,19 @@ function loadYouTubeApi(): Promise<YTNamespace> {
   return apiPromise;
 }
 
+/** Altura em pixels de cada resolução: o player é renderizado nesse tamanho e reduzido na tela (ver `quality`). */
+const QUALITY_HEIGHT: Record<string, number> = {
+  tiny: 144,
+  small: 240,
+  medium: 360,
+  large: 480,
+  hd720: 720,
+  hd1080: 1080,
+  hd1440: 1440,
+  hd2160: 2160,
+  highres: 2880,
+};
+
 const QUALITY_LABEL: Record<string, string> = {
   tiny: '144p',
   small: '240p',
@@ -93,14 +109,18 @@ function formatTime(s: number): string {
 
 type CaptionTrack = { languageCode: string; displayName?: string; kind?: string };
 
+const pickTrack = (list: CaptionTrack[]) => list.find((t) => t.languageCode.startsWith('pt')) || list[0];
+
 type FsDocument = Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void };
 type FsElement = HTMLElement & { webkitRequestFullscreen?: () => void };
 
 /**
  * Player do YouTube sem os controles do YouTube (controls=0), com controles próprios do site.
- * Resolução: o YouTube ignora setPlaybackQuality desde 2019; o menu só mostra a resolução atual (escolha automática).
+ * Resolução: o YouTube ignora setPlaybackQuality desde 2019, mas escolhe a resolução pelo tamanho do player.
+ * Ao escolher uma resolução, o iframe é renderizado nesse tamanho (ex.: 1920x1080) e reduzido com CSS para caber na tela.
+ * A resolução que o YouTube está usando de fato aparece no menu; com conexão lenta ela pode ficar abaixo da escolhida.
  */
-export function YouTubePlayer({ videoId, title }: { videoId: string; title: string }) {
+export function YouTubePlayer({ videoId, title, chapters = [] }: { videoId: string; title: string; chapters?: FreeChapter[] }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayer | null>(null);
@@ -118,6 +138,10 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
   const [rate, setRate] = useState(1);
   const [rates, setRates] = useState<number[]>([1]);
   const [quality, setQuality] = useState('');
+  const [qualities, setQualities] = useState<string[]>([]);
+  const [qualityPref, setQualityPref] = useState<string>('auto');
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const [hoverX, setHoverX] = useState<number | null>(null);
   const [tracks, setTracks] = useState<CaptionTrack[]>([]);
   const [captionsOn, setCaptionsOn] = useState(false);
   const [menu, setMenu] = useState<null | 'settings'>(null);
@@ -135,8 +159,9 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
       const list = p.getOption('captions', 'tracklist') as CaptionTrack[] | undefined;
       if (Array.isArray(list) && list.length) {
         setTracks(list);
-        // As legendas começam desligadas: o módulo carrega (cc_load_policy=1) só para descobrir as faixas.
-        if (!captionsOnRef.current) p.setOption('captions', 'track', {});
+        // As legendas começam desligadas; só ligam quando a pessoa aperta o botão.
+        if (captionsOnRef.current) p.setOption('captions', 'track', { languageCode: pickTrack(list).languageCode });
+        else p.setOption('captions', 'track', {});
       }
     } catch {
       /* vídeo sem legendas */
@@ -166,7 +191,7 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
           rel: 0,
           playsinline: 1,
           iv_load_policy: 3,
-          cc_load_policy: 1,
+          cc_load_policy: 0,
           cc_lang_pref: 'pt',
           hl: 'pt-BR',
           origin: window.location.origin,
@@ -186,6 +211,10 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
               setStarted(true);
               setDuration(e.target.getDuration());
               setQuality(e.target.getPlaybackQuality());
+              // Abaixo de 480p o YouTube não desce: o player pequeno continua em 480p, então essas opções não aparecem.
+              setQualities(e.target.getAvailableQualityLevels().filter((q) => QUALITY_HEIGHT[q] >= 480));
+              // Garante a legenda desligada se o YouTube ligou sozinho (preferência salva no navegador).
+              if (!captionsOnRef.current) readCaptionTracks(e.target);
             }
           },
           onPlaybackRateChange: (e: YTEvent) => setRate(e.data as unknown as number),
@@ -211,6 +240,7 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
     const p = playerRef.current;
     if (!p || !ready) return;
     setTracks([]);
+    setQualities([]);
     setTime(0);
     setLoaded(0);
     p.loadVideoById(videoId);
@@ -277,11 +307,24 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
     const p = playerRef.current;
     if (!p || !tracks.length) return;
     const next = !captionsOn;
-    const track = tracks.find((t) => t.languageCode.startsWith('pt')) || tracks[0];
-    p.setOption('captions', 'track', next ? { languageCode: track.languageCode } : {});
+    p.setOption('captions', 'track', next ? { languageCode: pickTrack(tracks).languageCode } : {});
     captionsOnRef.current = next;
     setCaptionsOn(next);
   };
+
+  const changeQuality = (q: string) => {
+    if (q !== 'auto') playerRef.current?.setPlaybackQuality(q);
+    setQualityPref(q);
+  };
+
+  // Tamanho do player na tela, para reduzir o iframe renderizado na resolução escolhida.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setBox({ w: entry.contentRect.width, h: entry.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Tela cheia: API nativa onde existe; no iPhone (sem fullscreen de elemento) o player ocupa a tela via CSS.
   useEffect(() => {
@@ -404,6 +447,32 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
 
   const shownTime = scrub ?? time;
   const pct = duration ? (shownTime / duration) * 100 : 0;
+
+  // Capítulos: cada um vira um trecho da barra, como no YouTube. Sem capítulos, um trecho só.
+  const segments = (chapters.length && duration ? chapters : [{ start: 0, title: '' }]).map((c, i, all) => ({
+    ...c,
+    end: i + 1 < all.length ? all[i + 1].start : duration,
+  }));
+  const chapterAt = (t: number) => (chapters.length ? [...segments].reverse().find((c) => t >= c.start) : undefined);
+  const currentChapter = chapterAt(shownTime);
+  const hoverTime = scrub ?? (hoverX !== null && duration ? hoverX * duration : null);
+  const fill = (t: number, c: { start: number; end: number }) =>
+    `${Math.max(0, Math.min(1, (t - c.start) / Math.max(c.end - c.start, 0.001))) * 100}%`;
+
+  // Resolução escolhida: o iframe é renderizado no tamanho dela e reduzido para caber no player.
+  const forcedH = qualityPref !== 'auto' ? QUALITY_HEIGHT[qualityPref] : 0;
+  const forcedW = (forcedH * 16) / 9;
+  const scale = forcedH && box.w ? Math.min(box.w / forcedW, box.h / forcedH) : 1;
+  const hostStyle: React.CSSProperties | undefined = forcedH
+    ? {
+        right: 'auto',
+        bottom: 'auto',
+        width: forcedW,
+        height: forcedH,
+        transformOrigin: '0 0',
+        transform: `translate(${(box.w - forcedW * scale) / 2}px, ${(box.h - forcedH * scale) / 2}px) scale(${scale})`,
+      }
+    : undefined;
   const ended = state === STATE.ENDED;
   const visible = controlsVisible || !playing || Boolean(menu);
   const btn =
@@ -421,7 +490,7 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
       } ${visible ? '' : 'cursor-none'}`}
     >
       {/* iframe do YouTube */}
-      <div ref={hostRef} className="absolute inset-0 [&_iframe]:absolute [&_iframe]:inset-0 [&_iframe]:h-full [&_iframe]:w-full" />
+      <div ref={hostRef} style={hostStyle} className="absolute inset-0 [&_iframe]:absolute [&_iframe]:inset-0 [&_iframe]:h-full [&_iframe]:w-full" />
 
       {/* Capa enquanto o player carrega */}
       {!ready && (
@@ -482,16 +551,46 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
             aria-valuenow={Math.round(shownTime)}
             aria-valuetext={`${formatTime(shownTime)} de ${formatTime(duration)}`}
             onPointerDown={onBarDown}
-            onPointerMove={onBarMove}
+            onPointerMove={(e) => {
+              onBarMove(e);
+              const r = barRef.current?.getBoundingClientRect();
+              if (r && e.pointerType === 'mouse') setHoverX(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)));
+            }}
+            onPointerLeave={() => setHoverX(null)}
             onPointerUp={onBarUp}
             onPointerCancel={() => setScrub(null)}
             onKeyDown={onBarKey}
             className="group/bar relative mx-2 flex h-5 cursor-pointer touch-none items-center outline-none"
           >
-            <div className="relative h-1 w-full overflow-hidden rounded-full bg-white/25 transition-[height] group-hover/bar:h-1.5">
-              <div className="absolute inset-y-0 left-0 bg-white/35" style={{ width: `${loaded * 100}%` }} />
-              <div className="absolute inset-y-0 left-0 bg-[#0071e3]" style={{ width: `${pct}%` }} />
+            <div className="flex h-1.5 w-full items-center gap-[3px]">
+              {segments.map((c) => {
+                const hovered = hoverTime !== null && hoverTime >= c.start && hoverTime < c.end;
+                return (
+                  <div
+                    key={c.start}
+                    className={`relative overflow-hidden rounded-full bg-white/25 transition-[height] ${
+                      hovered && chapters.length ? 'h-1.5' : 'h-1 group-hover/bar:h-1.5'
+                    }`}
+                    style={{ width: `${duration ? ((c.end - c.start) / duration) * 100 : 100}%` }}
+                  >
+                    <div className="absolute inset-y-0 left-0 bg-white/35" style={{ width: fill(loaded * duration, c) }} />
+                    <div className="absolute inset-y-0 left-0 bg-[#0071e3]" style={{ width: fill(shownTime, c) }} />
+                  </div>
+                );
+              })}
             </div>
+            {/* Prévia ao passar o mouse ou arrastar: tempo e capítulo */}
+            {hoverTime !== null && (
+              <div
+                className="pointer-events-none absolute bottom-6 -translate-x-1/2 whitespace-nowrap rounded-lg bg-black/80 px-2.5 py-1 text-center text-[11px] text-white shadow-lg backdrop-blur"
+                style={{ left: `clamp(70px, ${(hoverTime / (duration || 1)) * 100}%, calc(100% - 70px))` }}
+              >
+                {chapterAt(hoverTime)?.title && (
+                  <span className="block max-w-[220px] truncate font-semibold">{chapterAt(hoverTime)?.title}</span>
+                )}
+                <span className="tabular-nums text-white/75">{formatTime(hoverTime)}</span>
+              </div>
+            )}
             <div
               className={`absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow transition-transform ${
                 scrub !== null ? 'scale-125' : 'scale-0 group-hover/bar:scale-100 group-focus-visible/bar:scale-100'
@@ -518,6 +617,9 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
             <span className="ml-1 whitespace-nowrap text-[11px] tabular-nums text-white/80 sm:text-xs">
               {formatTime(shownTime)} <span className="text-white/40">/ {formatTime(duration)}</span>
             </span>
+            {currentChapter?.title && (
+              <span className="ml-2 hidden min-w-0 truncate text-xs text-white/70 sm:block">· {currentChapter.title}</span>
+            )}
 
             <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
               <button
@@ -567,14 +669,28 @@ export function YouTubePlayer({ videoId, title }: { videoId: string; title: stri
                       ))}
                     </div>
                     <p className="mt-3 px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/45">Resolução</p>
-                    <div className="flex items-center justify-between rounded-lg bg-white/5 px-2 py-1.5 text-xs">
-                      <span className="flex items-center gap-1.5">
-                        <Check className="h-3.5 w-3.5 text-[#0071e3]" aria-hidden="true" /> Automática
-                      </span>
-                      <span className="tabular-nums text-white/55">{QUALITY_LABEL[quality] || '—'}</span>
+                    <div className="flex flex-col gap-0.5">
+                      {['auto', ...qualities].map((q) => (
+                        <button
+                          key={q}
+                          type="button"
+                          onClick={() => changeQuality(q)}
+                          className={`flex items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs transition ${
+                            q === qualityPref ? 'bg-white/10 text-white' : 'text-white/75 hover:bg-white/5'
+                          }`}
+                        >
+                          <span className="flex items-center gap-1.5">
+                            <Check className={`h-3.5 w-3.5 text-[#0071e3] ${q === qualityPref ? '' : 'invisible'}`} aria-hidden="true" />
+                            {q === 'auto' ? 'Automática' : QUALITY_LABEL[q]}
+                          </span>
+                          {q === 'auto' && qualityPref === 'auto' && (
+                            <span className="tabular-nums text-white/55">{QUALITY_LABEL[quality] || '—'}</span>
+                          )}
+                        </button>
+                      ))}
                     </div>
                     <p className="px-2 pt-1.5 text-[11px] leading-snug text-white/40">
-                      O YouTube escolhe a resolução pela sua conexão e pelo tamanho do player. Em tela cheia ela costuma subir.
+                      Tocando em {QUALITY_LABEL[quality] || '—'}. Se a conexão não aguentar, o YouTube pode usar uma resolução menor.
                     </p>
                   </div>
                 )}

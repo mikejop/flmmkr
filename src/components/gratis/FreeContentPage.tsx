@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Play, X, Images } from 'lucide-react';
 import { YouTubeIcon } from '@/components/SocialIcons';
 import {
   FREE_BANNER,
   FREE_CAROUSELS,
+  FREE_VIDEO_CHAPTERS,
   YT_THUMB,
   sortedVideos,
   videoRows,
@@ -16,6 +16,9 @@ import {
 import { YouTubePlayer } from '@/components/gratis/YouTubePlayer';
 import { CarouselLightbox } from '@/components/gratis/CarouselLightbox';
 import { InAppBrowserNotice } from '@/components/gratis/InAppBrowserNotice';
+import { SiteHeader } from '@/components/SiteHeader';
+import { LoginModal } from '@/components/LoginModal';
+import { tryEnterMemberArea } from '@/lib/accessEntry';
 
 const DATE_FMT = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Sao_Paulo' });
 
@@ -78,7 +81,7 @@ function VideoCard({ video, active, onSelect }: { video: FreeVideo; active: bool
         </span>
         {active && (
           <span className="absolute left-2 top-2 rounded-full bg-[#0071e3] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
-            Tocando
+            Playing
           </span>
         )}
       </div>
@@ -182,6 +185,7 @@ export function FreeContentPage() {
   const rows = useMemo(() => videoRows(videos), [videos]);
   const [playing, setPlaying] = useState<FreeVideo | null>(null);
   const [lightbox, setLightbox] = useState<number | null>(null);
+  const [loginOpen, setLoginOpen] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
 
   const play = useCallback((v: FreeVideo) => {
@@ -219,21 +223,21 @@ export function FreeContentPage() {
 
   return (
     <div className="min-h-screen bg-[#0c0d10] pb-20 text-white">
-      {/* Topo: logo F no lugar do logo da Apple */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex mix-blend-screen items-center px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 sm:pt-6 lg:px-12">
-        <Link href="/" aria-label="FLMMKR, página inicial" className="pointer-events-auto flex items-center gap-2.5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon-192.png" alt="" width={44} height={44} className="h-10 w-10 sm:h-11 sm:w-11" />
-          <span className="text-sm font-semibold tracking-[0.2em] text-white/85">FLMMKR</span>
-        </Link>
-      </header>
+      {/* Mesmo menu do topo da landing; os links levam às seções dela. */}
+      <SiteHeader
+        hrefBase="/"
+        onAccess={async () => {
+          if (!(await tryEnterMemberArea())) setLoginOpen(true);
+        }}
+      />
+      <LoginModal isOpen={loginOpen} onClose={() => setLoginOpen(false)} />
 
       <main>
-        <section ref={heroRef} className="scroll-mt-0">
+        <section ref={heroRef} className="scroll-mt-13">
           {playing ? (
-            <div className="bg-black px-0 pb-6 pt-[calc(max(1rem,env(safe-area-inset-top))+3.5rem)] sm:px-8 sm:pt-24 lg:px-12">
-              <div className="mx-auto w-full max-w-[min(100%,calc((100svh-11rem)*16/9))] landscape:max-lg:max-w-[min(100%,calc((100svh-1rem)*16/9))]">
-                <YouTubePlayer videoId={playing.id} title={playing.title} />
+            <div className="bg-black px-0 pb-6 pt-4 sm:px-8 sm:pt-6 lg:px-12">
+              <div className="mx-auto w-full max-w-[min(100%,calc((100svh-14rem)*16/9))] landscape:max-lg:max-w-[min(100%,calc((100svh-1rem)*16/9))]">
+                <YouTubePlayer videoId={playing.id} title={playing.title} chapters={FREE_VIDEO_CHAPTERS[playing.id]} />
                 <div className="mt-4 flex items-start gap-3 px-4 sm:px-0">
                   <div className="min-w-0 flex-1">
                     <h1 className="text-lg font-semibold leading-snug sm:text-2xl">{playing.title}</h1>

@@ -1,4 +1,4 @@
-/** Conteúdo da página /gratis: vídeos do YouTube e carrosséis gratuitos. */
+/** Conteúdo da página /conteudos: vídeos do YouTube e carrosséis gratuitos. */
 
 /**
  * BANNER DO TOPO: troque `null` pelo caminho da imagem (ex.: '/gratis/banner.webp', arquivo em /public/gratis).
@@ -37,6 +37,96 @@ export const FREE_VIDEOS: FreeVideo[] = [
   { id: 'R94rMvTaOAo', title: 'Eu Descobri o SEGREDO para um Look Cinematográfico com Dehancer Pro!', publishedAt: '2024-03-06T04:42:09-08:00', durationSeconds: 692 },
   { id: 'v62DHZ-ktpA', title: 'Direção de Fotografia: Os Fundamentos da Cor, Câmeras e Planejamento Técnico | Aula 02', publishedAt: '2025-09-03T06:00:06-07:00', durationSeconds: 7785 },
 ];
+
+export type FreeChapter = {
+  /** Início em segundos. */
+  start: number;
+  title: string;
+};
+
+/**
+ * Capítulos de cada vídeo, iguais aos da timeline do YouTube (tirados com yt-dlp em 02/11/2026).
+ * Vídeo sem entrada aqui não tem capítulos. O do balanço de branco ficou de fora: os "capítulos" dele são linhas da descrição.
+ */
+export const FREE_VIDEO_CHAPTERS: Record<string, FreeChapter[]> = {
+  'CkiF4rbSS-0': [
+    { start: 0, title: "Introdução ao ajuste de tom de pele" },
+    { start: 19, title: "Como baixar o plugin Skin Tone" },
+    { start: 30, title: "Criando o node e configurando a sequência" },
+    { start: 44, title: "Por que posicionar o plugin depois do ODT" },
+    { start: 78, title: "Aplicando o Skin Tone no DaVinci Resolve" },
+    { start: 94, title: "Como interpretar as cores da pele" },
+    { start: 127, title: "Selecionando a pele com o Qualifier" },
+    { start: 149, title: "Ajustando saturação e luminância" },
+    { start: 175, title: "Refinando a seleção com Denoise e máscara" },
+    { start: 193, title: "Acompanhando a seleção com o Tracker" },
+    { start: 204, title: "Corrigindo o tom de pele com Color Wheels e Offset" },
+    { start: 251, title: "Comparação do antes e depois" },
+  ],
+  'EVkYFwlcRM4': [
+    { start: 0, title: "Introduction to Product Color Grading" },
+    { start: 33, title: "Color Management in DaVinci Resolve" },
+    { start: 84, title: "Setting Up IDT and ODT" },
+    { start: 185, title: "F-Log2C Configuration and Color Space" },
+    { start: 313, title: "Primary Color Correction: Exposure and White Balance" },
+    { start: 364, title: "Analyzing the Image with the Waveform Monitor" },
+    { start: 598, title: "Adjusting White Balance" },
+    { start: 746, title: "Refining the Primary Grade" },
+    { start: 882, title: "Secondary Color Correction: Hue and Saturation" },
+    { start: 927, title: "Isolating and Adjusting the Product Logo" },
+    { start: 1164, title: "Refining Color and Saturation" },
+    { start: 1384, title: "Building Contrast with Glow" },
+    { start: 1447, title: "Evaluating Contrast and Saturation" },
+    { start: 1648, title: "Image Finishing" },
+    { start: 1667, title: "Creating a Vignette" },
+    { start: 1694, title: "Applying Bloom and Glow" },
+    { start: 1852, title: "Final Look Adjustments" },
+    { start: 1916, title: "Adding Film Grain" },
+    { start: 2000, title: "Final Color Grading Result" },
+    { start: 2027, title: "Outro" },
+  ],
+  'gKoys6YKoZY': [
+    { start: 0, title: "Color Grading with Free Tools" },
+    { start: 50, title: "Color Management (S-Log to Rec.709)" },
+    { start: 111, title: "Primary Adjustments (White Balance & Exposure)" },
+    { start: 283, title: "Using False Color for Exposure Accuracy" },
+    { start: 388, title: "Skin Tone Treatment" },
+    { start: 552, title: "Subject and Background Separation" },
+    { start: 728, title: "HSL Saturation Adjustments" },
+    { start: 936, title: "Finishing Effects (Glow & Bloom)" },
+    { start: 1049, title: "Final Result" },
+  ],
+  'v62DHZ-ktpA': [
+    { start: 0, title: "Introdução e Análise de Exercício (Moodboard)" },
+    { start: 615, title: "A Importância de Incluir a Estética (Grão, Textura) no Planejamento" },
+    { start: 1500, title: "A Verdade sobre o Grão e a Aberração Cromática" },
+    { start: 2530, title: "O Grande Segredo das Produções de Baixo Orçamento" },
+    { start: 3300, title: "A Ciência da Cor: Log, Gama e o Espectro Visível" },
+    { start: 4110, title: "As 3 Dimensões da Cor: Matiz, Saturação e Luminosidade" },
+    { start: 4665, title: "A Árvore de Munsell: Por que o Círculo Cromático Mente para Você" },
+    { start: 5470, title: "Espaços de Cor: Rec. 709, P3 D65 e Rec. 2020 (HDR)" },
+    { start: 6300, title: "Especificações de Câmera: A Diferença Real entre 8-bit e 10-bit" },
+    { start: 7100, title: "Chroma Subsampling (4:2:2 vs 4:2:0) e o Impacto no Color Grading" },
+    { start: 7620, title: "O que é LOG de verdade? Por que sua câmera tem tanto ruído?" },
+  ],
+  'abGWm_fr3tg': [
+    { start: 0, title: "Introdução" },
+    { start: 216, title: "Fluxo de trabalho cinematográfico e a importância da pré-produção" },
+    { start: 256, title: "A mentalidade do Diretor de Fotografia: Técnico vs. Artista" },
+    { start: 478, title: "Estudos de caso: \"Diga Adeus\" e \"Soft Membership\" (Produção de baixo custo)" },
+    { start: 627, title: "Ferramentas essenciais: Moodboard e Storyboard na prática" },
+    { start: 838, title: "Como usar o PureRef para organizar referências visuais" },
+    { start: 2973, title: "Entendendo Perfil Log, Espaço de Cor e Gama (S-Log, Rec709)" },
+    { start: 4000, title: "A diferença visual e prática entre filmar em Log vs. Rec709" },
+    { start: 4765, title: "Profundidade de cor: Diferenças entre 8 bits, 10 bits e 12 bits" },
+    { start: 5692, title: "O que é Chroma Subsampling (4:2:2 vs. 4:2:0) e seu impacto na imagem" },
+    { start: 7059, title: "Uso de monitores externos e a ferramenta False Color para exposição" },
+    { start: 8800, title: "Guia para escolha de lentes: Prime vs. Zoom e T-Stop vs. F-Stop" },
+    { start: 9982, title: "Tamanho do sensor: Full Frame, APS-C e Fator de Corte (Crop Factor)" },
+    { start: 10513, title: "Construção de iluminação: Mapa de luz e temperatura de cor (Kelvin)" },
+    { start: 10998, title: "Técnicas de composição visual, planos e teoria das cores na prática" },
+  ],
+};
 
 export type FreeCarousel = {
   id: string;
