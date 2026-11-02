@@ -115,7 +115,7 @@ export default async function ConteudosPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <FreeContentPage channelVideos={channel?.videos} channelChapters={channel?.chapters} />
+      <FreeContentPage channelVideos={channel ? videos : undefined} channelChapters={channel?.chapters} />
     </>
   );
 }

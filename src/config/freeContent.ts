@@ -42,6 +42,16 @@ export const FREE_VIDEOS: FreeVideo[] = [
   { id: 'Yhyw5lH1cs8', title: 'Como Fazer COLOR GRADING em Imagens de Celular que NÃO É iPhone: Tratamento Profissional', publishedAt: '2025-11-24T12:49:07-08:00', durationSeconds: 1361 },
 ];
 
+/**
+ * Vídeos públicos do canal que NÃO entram na página (a lista vem sozinha do YouTube).
+ * Para esconder outro, acrescente o ID aqui (o que vem depois de youtu.be/).
+ */
+export const HIDDEN_VIDEO_IDS = new Set([
+  'xI_wdo3SXF4', // Softown Membership
+  'LnomXJIYink', // Como fotometrar usando o celular
+  'H-dVFGSrIWI', // A Ferramenta Secreta dos Diretores de Fotografia para Planejar a Luz
+]);
+
 export type FreeChapter = {
   /** Início em segundos. */
   start: number;
@@ -171,9 +181,9 @@ export const FREE_CAROUSELS: FreeCarousel[] = [
 export const YT_THUMB = (id: string, size: 'maxresdefault' | 'hqdefault' = 'maxresdefault') =>
   `https://i.ytimg.com/vi/${id}/${size}.jpg`;
 
-/** Vídeos do mais novo para o mais antigo. */
+/** Vídeos do mais novo para o mais antigo, sem os de HIDDEN_VIDEO_IDS. */
 export function sortedVideos(videos: FreeVideo[] = FREE_VIDEOS): FreeVideo[] {
-  return [...videos].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  return videos.filter((v) => !HIDDEN_VIDEO_IDS.has(v.id)).sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }
 
 /**
