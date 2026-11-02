@@ -252,12 +252,12 @@ export function FreeContentPage({
   const renderVideoRow = (row: FreeVideo[], title?: string, id?: string, count?: number) => (
     <section key={id ?? title} id={id} className="mt-10 scroll-mt-16 first:mt-0 sm:mt-12">
       {title && <RowTitle count={count}>{title}</RowTitle>}
-      {/* Uma linha só, com rolagem para o lado: 2 vídeos na tela do celular, 3 no tablet, 5 no desktop. */}
+      {/* Uma linha só, com rolagem para o lado. Cards 20% maiores que 2/3/5 por tela (celular/tablet/desktop). */}
       <ScrollRow>
         {row.map((v) => (
           <div
             key={v.id}
-            className="w-[calc((100vw-2.75rem)/2.15)] shrink-0 snap-start sm:w-[calc((100vw-5rem)/3.2)] lg:w-[calc((min(100vw,1280px)-10rem)/5)]"
+            className="w-[calc((100vw-2.75rem)*1.2/2.15)] shrink-0 snap-start sm:w-[calc((100vw-5rem)*1.2/3.2)] lg:w-[calc((min(100vw,1280px)-10rem)*1.2/5)]"
           >
             <VideoCard video={v} active={playing?.id === v.id} onSelect={() => play(v)} />
           </div>
