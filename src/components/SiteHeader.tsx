@@ -104,9 +104,7 @@ export function SiteHeader({
         >
           <a href={`${hrefBase}#inicio`} onClick={() => setMobileMenuOpen(false)} className="block text-sm font-medium text-white/80 py-1">Início</a>
           <a href={`${hrefBase}#treinamentos`} onClick={() => setMobileMenuOpen(false)} className="block text-sm font-medium text-white/80 py-1">Treinamentos</a>
-          <a href="/plugins" onClick={() => setMobileMenuOpen(false)} className="inline-block mt-1 mr-2 px-4 py-1.5 rounded-full border border-white/15 bg-white/[0.06] text-sm font-medium text-white">Plugins</a>
-          <a href="/conteudos" onClick={() => setMobileMenuOpen(false)} className="inline-block mt-1 px-4 py-1.5 rounded-full border border-white/15 bg-white/[0.06] text-sm font-medium text-white">Conteúdos grátis</a>
-          <div className="pt-3 border-t border-white/10 flex items-center gap-3">
+          <div className="pt-3 border-t border-white/10 flex items-end gap-3">
             {/* Social icons on mobile */}
             {SITE_CONFIG.social.map((soc) => (
               <a
@@ -122,12 +120,17 @@ export function SiteHeader({
                 {soc.name === 'TikTok' && <TikTokIcon className="w-3.5 h-3.5" />}
               </a>
             ))}
-            <button
-              onClick={() => { setMobileMenuOpen(false); onAccess(); }}
-              className="ml-auto px-5 py-2 rounded-full bg-[#0071e3] text-white text-xs font-semibold shadow-[0_2px_12px_rgba(0,113,227,0.35)]"
-            >
-              Acessar
-            </button>
+            {/* Plugins e Conteúdos grátis empilhados em cima do Acessar, todos da mesma largura */}
+            <div className="ml-auto flex w-44 flex-col gap-2 text-center">
+              <a href="/plugins" onClick={() => setMobileMenuOpen(false)} className="px-4 py-2 rounded-full border border-white/15 bg-white/[0.06] text-sm font-medium text-white">Plugins</a>
+              <a href="/conteudos" onClick={() => setMobileMenuOpen(false)} className="px-4 py-2 rounded-full border border-white/15 bg-white/[0.06] text-sm font-medium text-white">Conteúdos grátis</a>
+              <button
+                onClick={() => { setMobileMenuOpen(false); onAccess(); }}
+                className="px-5 py-2 rounded-full bg-[#0071e3] text-white text-sm font-semibold shadow-[0_2px_12px_rgba(0,113,227,0.35)]"
+              >
+                Acessar
+              </button>
+            </div>
           </div>
         </div>
       )}
