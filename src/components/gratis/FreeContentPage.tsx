@@ -92,53 +92,77 @@ function VideoCard({ video, active, onSelect }: { video: FreeVideo; active: bool
   );
 }
 
-// Cards são <button>, que centralizam o conteúdo na vertical: `self-start` evita que a fileira estique um card
-// de título curto e desça a thumbnail dele.
-function CarouselRow({ carousels, onOpen }: { carousels: FreeCarousel[]; onOpen: (i: number) => void }) {
+/**
+ * Fileira com rolagem para o lado (arraste no celular, setas no desktop). As setas só aparecem quando há para onde rolar.
+ * Os cards são <button>, que centralizam o conteúdo na vertical: `self-start` neles evita que a fileira estique um card
+ * de título curto e desça a thumbnail dele.
+ */
+function ScrollRow({ children }: { children: React.ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const update = useCallback(() => {
+    const el = scroller.current;
+    if (el) setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+  }, []);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [update]);
   const scrollBy = (dir: 1 | -1) => {
     const el = scroller.current;
     if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
   };
   const arrow =
-    'absolute top-0 bottom-8 z-10 hidden w-12 items-center justify-center text-white opacity-0 transition group-hover/row:opacity-100 hover:bg-black/30 lg:flex';
+    'absolute top-0 bottom-8 z-10 hidden w-12 items-center justify-center text-white opacity-0 transition group-hover/row:opacity-100 hover:bg-black/30';
   return (
     <div className="group/row relative">
       <div
         ref={scroller}
-        className="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:scroll-px-8 sm:gap-4 sm:px-8 lg:scroll-px-12 lg:px-12 [&::-webkit-scrollbar]:hidden"
+        onScroll={update}
+        className="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 pt-1 [scrollbar-width:none] sm:scroll-px-8 sm:gap-4 sm:px-8 lg:scroll-px-12 lg:px-12 [&::-webkit-scrollbar]:hidden"
       >
-        {carousels.map((c, i) => (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => onOpen(i)}
-            aria-label={`Abrir carrossel: ${c.title}`}
-            className="group w-[44vw] max-w-[260px] shrink-0 snap-start self-start text-left outline-none sm:w-[220px] lg:w-[240px]"
-          >
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-[#16161a] shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:shadow-2xl group-focus-visible:ring-2 group-focus-visible:ring-[#0071e3]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.images[0]} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
-              <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white/90 backdrop-blur">
-                <Images className="h-3 w-3" aria-hidden="true" /> {c.images.length}
-              </span>
-              {c.example && (
-                <span className="absolute left-2 top-2 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-black">
-                  Exemplo
-                </span>
-              )}
-            </div>
-            <p className="mt-2.5 line-clamp-2 text-sm font-medium leading-snug text-white/90 group-hover:text-white">{c.title}</p>
-          </button>
-        ))}
+        {children}
       </div>
-      <button type="button" onClick={() => scrollBy(-1)} aria-label="Rolar para a esquerda" className={`${arrow} left-0 rounded-r-2xl`}>
+      <button type="button" onClick={() => scrollBy(-1)} aria-label="Rolar para a esquerda" className={`${arrow} left-0 rounded-r-2xl ${edges.left ? 'lg:flex' : ''}`}>
         <ChevronLeft className="h-7 w-7" />
       </button>
-      <button type="button" onClick={() => scrollBy(1)} aria-label="Rolar para a direita" className={`${arrow} right-0 rounded-l-2xl`}>
+      <button type="button" onClick={() => scrollBy(1)} aria-label="Rolar para a direita" className={`${arrow} right-0 rounded-l-2xl ${edges.right ? 'lg:flex' : ''}`}>
         <ChevronRight className="h-7 w-7" />
       </button>
     </div>
+  );
+}
+
+function CarouselRow({ carousels, onOpen }: { carousels: FreeCarousel[]; onOpen: (i: number) => void }) {
+  return (
+    <ScrollRow>
+      {carousels.map((c, i) => (
+        <button
+          key={c.id}
+          type="button"
+          onClick={() => onOpen(i)}
+          aria-label={`Abrir carrossel: ${c.title}`}
+          className="group w-[44vw] max-w-[260px] shrink-0 snap-start self-start text-left outline-none sm:w-[220px] lg:w-[240px]"
+        >
+          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-[#16161a] shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:shadow-2xl group-focus-visible:ring-2 group-focus-visible:ring-[#0071e3]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={c.images[0]} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+            <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white/90 backdrop-blur">
+              <Images className="h-3 w-3" aria-hidden="true" /> {c.images.length}
+            </span>
+            {c.example && (
+              <span className="absolute left-2 top-2 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-black">
+                Exemplo
+              </span>
+            )}
+          </div>
+          <p className="mt-2.5 line-clamp-2 text-sm font-medium leading-snug text-white/90 group-hover:text-white">{c.title}</p>
+        </button>
+      ))}
+    </ScrollRow>
   );
 }
 
@@ -228,17 +252,17 @@ export function FreeContentPage({
   const renderVideoRow = (row: FreeVideo[], title?: string, id?: string, count?: number) => (
     <section key={id ?? title} id={id} className="mt-10 scroll-mt-16 first:mt-0 sm:mt-12">
       {title && <RowTitle count={count}>{title}</RowTitle>}
-      {/* Celular e tablet: fileira com arraste para o lado (2 vídeos na tela do celular). Desktop: grade. */}
-      <div
-        className="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 pt-1 [scrollbar-width:none] sm:scroll-px-8 sm:gap-4 sm:px-8 lg:grid lg:snap-none lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))] lg:gap-x-4 lg:gap-y-7 lg:overflow-visible lg:px-12 lg:pb-0 [&::-webkit-scrollbar]:hidden"
-        style={{ '--cols': Math.min(row.length, 5) } as React.CSSProperties}
-      >
+      {/* Uma linha só, com rolagem para o lado: 2 vídeos na tela do celular, 3 no tablet, 5 no desktop. */}
+      <ScrollRow>
         {row.map((v) => (
-          <div key={v.id} className="w-[calc((100vw-2.75rem)/2.15)] shrink-0 snap-start sm:w-[calc((100vw-5rem)/3.2)] lg:w-auto">
+          <div
+            key={v.id}
+            className="w-[calc((100vw-2.75rem)/2.15)] shrink-0 snap-start sm:w-[calc((100vw-5rem)/3.2)] lg:w-[calc((min(100vw,1280px)-10rem)/5)]"
+          >
             <VideoCard video={v} active={playing?.id === v.id} onSelect={() => play(v)} />
           </div>
         ))}
-      </div>
+      </ScrollRow>
     </section>
   );
 
