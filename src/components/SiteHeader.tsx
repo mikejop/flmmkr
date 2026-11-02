@@ -53,7 +53,10 @@ export function SiteHeader({
           <a href={`${hrefBase}#faq`} className="px-3 py-1 rounded-full hover:text-white hover:bg-white/10 transition-all">
             FAQ
           </a>
-          {/* Página de conteúdos gratuitos: em destaque, como botão. */}
+          {/* Páginas de plugins e de conteúdos gratuitos: em destaque, como botão. */}
+          <a href="/plugins" className="ml-1 whitespace-nowrap px-3 py-1 rounded-full border border-white/15 bg-white/[0.06] text-white/90 hover:text-white hover:bg-white/15 transition-all">
+            Plugins
+          </a>
           <a href="/conteudos" className="ml-1 whitespace-nowrap px-3 py-1 rounded-full border border-white/15 bg-white/[0.06] text-white/90 hover:text-white hover:bg-white/15 transition-all">
             Conteúdos grátis
           </a>
@@ -62,7 +65,7 @@ export function SiteHeader({
         {/* Right Side: Social Icons + Acessar button */}
         <div className="hidden md:flex items-center gap-3">
           {/* Social Icons */}
-          <div className="flex items-center gap-1.5 mr-1">
+          <div className="hidden lg:flex items-center gap-1.5 mr-1">
             {SITE_CONFIG.social.map((soc) => (
               <a
                 key={soc.name}
@@ -81,7 +84,7 @@ export function SiteHeader({
           </div>
 
           {/* Separator */}
-          <div className="w-px h-4 bg-white/15" />
+          <div className="hidden lg:block w-px h-4 bg-white/15" />
 
           {/* Acessar button */}
           <button
@@ -113,6 +116,7 @@ export function SiteHeader({
           <a href={`${hrefBase}#sobre`} onClick={() => setMobileMenuOpen(false)} className="block text-sm font-medium text-white/80 py-1">Sobre</a>
           <a href={`${hrefBase}#diferenciais`} onClick={() => setMobileMenuOpen(false)} className="block text-sm font-medium text-white/80 py-1">Diferenciais</a>
           <a href={`${hrefBase}#faq`} onClick={() => setMobileMenuOpen(false)} className="block text-sm font-medium text-white/80 py-1">FAQ</a>
+          <a href="/plugins" onClick={() => setMobileMenuOpen(false)} className="inline-block mt-1 mr-2 px-4 py-1.5 rounded-full border border-white/15 bg-white/[0.06] text-sm font-medium text-white">Plugins</a>
           <a href="/conteudos" onClick={() => setMobileMenuOpen(false)} className="inline-block mt-1 px-4 py-1.5 rounded-full border border-white/15 bg-white/[0.06] text-sm font-medium text-white">Conteúdos grátis</a>
           <div className="pt-3 border-t border-white/10 flex items-center gap-3">
             {/* Social icons on mobile */}
