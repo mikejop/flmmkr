@@ -35,9 +35,9 @@ export async function GET(req: NextRequest) {
   const baseUrl = SITE_CONFIG.seo.url;
   const urlList = [
     `${baseUrl}/`,
-    `${baseUrl}/cursos`,
     `${baseUrl}/conteudos`,
-    `${baseUrl}/links`,
+    `${baseUrl}/plugins`,
+    `${baseUrl}/termos`,
     ...PRODUCTS.filter(p => p.isAvailable).map(p => `${baseUrl}${p.url}`),
     ...(LESSON_SEO_PUBLISHED
       ? [`${baseUrl}/aulas`, ...LESSON_SEO.map(l => `${baseUrl}/aulas/${l.moduleSlug}/${l.slug}`)]
