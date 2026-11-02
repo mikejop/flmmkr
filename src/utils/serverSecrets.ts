@@ -6,6 +6,7 @@ const secretNames = {
   asaasApiKey: 'asaas_api_key',
   asaasWebhookSecret: 'asaas_webhook_secret',
   resendApiKey: 'resend_api_key',
+  youtubeApiKey: 'youtube_api_key',
 } as const;
 
 export type ServerSecretName = keyof typeof secretNames;

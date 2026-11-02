@@ -14,7 +14,8 @@ export const FREE_BANNER: {
   image: null,
   mobileImage: null,
   title: 'Conteúdos gratuitos',
-  subtitle: 'Aulas, tutoriais e carrosséis de color grading e direção de fotografia, direto do canal FLMMKR.',
+  subtitle:
+    'Aulas, tutoriais e carrosséis gratuitos de color grading e direção de fotografia para editores, videomakers, cinegrafistas e estudantes de audiovisual.',
 };
 
 export type FreeVideo = {
@@ -177,11 +178,13 @@ export function sortedVideos(videos: FreeVideo[] = FREE_VIDEOS): FreeVideo[] {
 
 /**
  * Divide os vídeos em fileiras: no máximo 5, nunca todos numa fileira só, 4 por fileira enquanto couber.
- * 8 vídeos = 2 fileiras de 4.
+ * Acima de 5 por fileira, arredonda para múltiplo de 5 (as colunas no desktop) para nenhum vídeo ficar sozinho numa linha.
+ * 8 vídeos = 2 fileiras de 4; 30 vídeos = 3 fileiras de 10.
  */
 export function videoRows(videos: FreeVideo[]): FreeVideo[][] {
   if (videos.length <= 1) return [videos];
-  const perRow = videos.length <= 4 ? Math.ceil(videos.length / 2) : Math.max(4, Math.ceil(videos.length / 5));
+  let perRow = videos.length <= 4 ? Math.ceil(videos.length / 2) : Math.max(4, Math.ceil(videos.length / 5));
+  if (perRow > 5) perRow = Math.ceil(perRow / 5) * 5;
   const rows: FreeVideo[][] = [];
   for (let i = 0; i < videos.length; i += perRow) rows.push(videos.slice(i, i + perRow));
   return rows;

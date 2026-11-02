@@ -1,8 +1,9 @@
 import 'server-only';
 import type { FreeChapter, FreeVideo } from '@/config/freeContent';
+import { getServerSecret } from '@/utils/serverSecrets';
 
 /**
- * Vídeos públicos do canal @mikeflmmkr, direto da YouTube Data API v3 (chave em YOUTUBE_API_KEY).
+ * Vídeos públicos do canal @mikeflmmkr, direto da YouTube Data API v3 (chave no Supabase Vault: youtube_api_key).
  * A página /conteudos revalida de tempos em tempos (ver `revalidate` lá): vídeo novo e público aparece sozinho.
  * Sem chave ou com erro na API, devolve null e a página usa a lista fixa de src/config/freeContent.ts.
  */
@@ -24,8 +25,9 @@ type ApiVideo = {
 };
 
 async function api<T>(path: string, params: Record<string, string>, key: string, revalidate: number): Promise<T> {
-  const qs = new URLSearchParams({ ...params, key });
-  const res = await fetch(`${API}/${path}?${qs}`, { next: { revalidate } });
+  // A chave vai no cabeçalho, não na URL: assim não aparece em logs nem na chave do cache do fetch.
+  const qs = new URLSearchParams(params);
+  const res = await fetch(`${API}/${path}?${qs}`, { headers: { 'x-goog-api-key': key }, next: { revalidate } });
   if (!res.ok) throw new Error(`YouTube API ${path}: ${res.status}`);
   return res.json() as Promise<T>;
 }
@@ -62,9 +64,8 @@ async function isShort(id: string, revalidate: number): Promise<boolean> {
 }
 
 export async function getChannelVideos(revalidate: number): Promise<ChannelVideos | null> {
-  const key = process.env.YOUTUBE_API_KEY;
-  if (!key) return null;
   try {
+    const key = await getServerSecret('youtubeApiKey');
     const ids: string[] = [];
     let pageToken = '';
     for (let page = 0; page < MAX_PAGES; page++) {

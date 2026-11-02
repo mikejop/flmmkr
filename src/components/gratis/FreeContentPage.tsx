@@ -62,7 +62,7 @@ function RowTitle({ children, count }: { children: React.ReactNode; count?: numb
 
 function VideoCard({ video, active, onSelect }: { video: FreeVideo; active: boolean; onSelect: () => void }) {
   return (
-    <button type="button" onClick={onSelect} className="group text-left outline-none" aria-label={`Assistir: ${video.title}`}>
+    <button type="button" onClick={onSelect} className="group self-start text-left outline-none" aria-label={`Assistir: ${video.title}`}>
       <div
         className={`relative aspect-video overflow-hidden rounded-2xl border bg-[#16161a] shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:shadow-2xl group-focus-visible:ring-2 group-focus-visible:ring-[#0071e3] ${
           active ? 'border-[#0071e3] ring-2 ring-[#0071e3]' : 'border-white/10'
@@ -92,6 +92,8 @@ function VideoCard({ video, active, onSelect }: { video: FreeVideo; active: bool
   );
 }
 
+// Cards são <button>, que centralizam o conteúdo na vertical: `self-start` evita que a fileira estique um card
+// de título curto e desça a thumbnail dele.
 function CarouselRow({ carousels, onOpen }: { carousels: FreeCarousel[]; onOpen: (i: number) => void }) {
   const scroller = useRef<HTMLDivElement>(null);
   const scrollBy = (dir: 1 | -1) => {
@@ -112,7 +114,7 @@ function CarouselRow({ carousels, onOpen }: { carousels: FreeCarousel[]; onOpen:
             type="button"
             onClick={() => onOpen(i)}
             aria-label={`Abrir carrossel: ${c.title}`}
-            className="group w-[44vw] max-w-[260px] shrink-0 snap-start text-left outline-none sm:w-[220px] lg:w-[240px]"
+            className="group w-[44vw] max-w-[260px] shrink-0 snap-start self-start text-left outline-none sm:w-[220px] lg:w-[240px]"
           >
             <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-[#16161a] shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:shadow-2xl group-focus-visible:ring-2 group-focus-visible:ring-[#0071e3]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
