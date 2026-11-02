@@ -184,12 +184,20 @@ function SlideBackground({ slide, videos }: { slide: BannerSlide; videos: FreeVi
   if (!slide.image) {
     return (
       <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
-        <div className="absolute -left-[10%] -top-[30%] grid w-[130%] -rotate-[8deg] grid-cols-3 gap-3 opacity-55 sm:grid-cols-4 lg:-top-[45%] lg:grid-cols-5">
-          {[...videos, ...videos, ...videos, ...videos].slice(0, 25).map((v, i) => (
-            <div key={i} className="aspect-video overflow-hidden rounded-2xl border border-white/10 bg-[#16161a] shadow-2xl">
-              <YouTubeThumb id={v.id} className="h-full w-full object-cover" />
-            </div>
-          ))}
+        {/* Mosaico inclinado subindo devagar na direção das colunas (o movimento acompanha a inclinação).
+            São duas cópias iguais empilhadas: ao subir 50% a segunda está onde a primeira começou, e o loop não tem emenda. */}
+        <div className="absolute -left-[10%] -top-[30%] w-[130%] -rotate-[8deg] opacity-55 lg:-top-[45%]">
+          <div className="animate-[mosaicUp_90s_linear_infinite] will-change-transform motion-reduce:animate-none">
+            {[0, 1].map((copy) => (
+              <div key={copy} className="grid grid-cols-3 gap-3 pb-3 sm:grid-cols-4 lg:grid-cols-5">
+                {[...videos, ...videos, ...videos, ...videos].slice(0, 25).map((v, i) => (
+                  <div key={i} className="aspect-video overflow-hidden rounded-2xl border border-white/10 bg-[#16161a] shadow-2xl">
+                    <YouTubeThumb id={v.id} className="h-full w-full object-cover" />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_10%,rgba(0,113,227,0.25),transparent_55%)]" />
       </div>

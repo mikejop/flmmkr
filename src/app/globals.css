@@ -343,6 +343,16 @@ html:has(.free-content-page) {
   scroll-snap-type: none;
 }
 
+/* /conteudos: mosaico do banner principal subindo (o elemento pai é que está inclinado). */
+@keyframes mosaicUp {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
 /* /conteudos: barra de tempo do slide atual do banner. */
 @keyframes bannerProgress {
   from {
