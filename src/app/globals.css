@@ -337,3 +337,13 @@ main:has([data-hero]) [data-hero-hide] {
   opacity: 0;
   pointer-events: none;
 }
+
+/* /gratis: entrada do carrossel no lightbox (vem de baixo ao avançar, de cima ao voltar). */
+@keyframes lbEnterUp {
+  from { transform: translateY(40%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes lbEnterDown {
+  from { transform: translateY(-40%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}

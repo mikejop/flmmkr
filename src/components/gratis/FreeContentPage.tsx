@@ -1,0 +1,287 @@
+'use client';
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight, Play, X, Images } from 'lucide-react';
+import { YouTubeIcon } from '@/components/SocialIcons';
+import {
+  FREE_BANNER,
+  FREE_CAROUSELS,
+  YT_THUMB,
+  sortedVideos,
+  videoRows,
+  type FreeCarousel,
+  type FreeVideo,
+} from '@/config/freeContent';
+import { YouTubePlayer } from '@/components/gratis/YouTubePlayer';
+import { CarouselLightbox } from '@/components/gratis/CarouselLightbox';
+import { InAppBrowserNotice } from '@/components/gratis/InAppBrowserNotice';
+
+const DATE_FMT = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Sao_Paulo' });
+
+function formatDuration(s: number): string {
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h) return `${h} h ${m ? `${m} min` : ''}`.trim();
+  return `${Math.max(1, m)} min`;
+}
+
+/** Thumbnail do YouTube: maxresdefault, com hqdefault se o vídeo não tiver a versão grande. */
+function YouTubeThumb({ id, className }: { id: string; className?: string }) {
+  const [src, setSrc] = useState(YT_THUMB(id));
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+      onError={() => setSrc((s) => (s.includes('maxres') ? YT_THUMB(id, 'hqdefault') : s))}
+      // O YouTube devolve uma imagem cinza 120x90 (não um erro) quando falta o maxres.
+      onLoad={(e) => {
+        if (e.currentTarget.naturalWidth === 120 && src.includes('maxres')) setSrc(YT_THUMB(id, 'hqdefault'));
+      }}
+      className={className}
+    />
+  );
+}
+
+function RowTitle({ children, count }: { children: React.ReactNode; count?: number }) {
+  return (
+    <h2 className="mb-3 flex items-baseline gap-2 px-4 text-lg font-semibold tracking-tight text-white sm:px-8 sm:text-xl lg:px-12">
+      {children}
+      {count !== undefined && <span className="text-sm font-normal text-white/35">{count}</span>}
+    </h2>
+  );
+}
+
+function VideoCard({ video, active, onSelect }: { video: FreeVideo; active: boolean; onSelect: () => void }) {
+  return (
+    <button type="button" onClick={onSelect} className="group text-left outline-none" aria-label={`Assistir: ${video.title}`}>
+      <div
+        className={`relative aspect-video overflow-hidden rounded-2xl border bg-[#16161a] shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:shadow-2xl group-focus-visible:ring-2 group-focus-visible:ring-[#0071e3] ${
+          active ? 'border-[#0071e3] ring-2 ring-[#0071e3]' : 'border-white/10'
+        }`}
+      >
+        <YouTubeThumb id={video.id} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-70" />
+        <span className="absolute bottom-2 right-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-white/90 backdrop-blur">
+          {formatDuration(video.durationSeconds)}
+        </span>
+        <span
+          className={`absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#0071e3] text-white shadow-xl transition duration-300 ${
+            active ? 'scale-100 opacity-100' : 'scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100'
+          }`}
+        >
+          <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+        </span>
+        {active && (
+          <span className="absolute left-2 top-2 rounded-full bg-[#0071e3] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+            Tocando
+          </span>
+        )}
+      </div>
+      <p className="mt-2.5 line-clamp-2 text-sm font-medium leading-snug text-white/90 group-hover:text-white">{video.title}</p>
+      <p className="mt-1 text-xs text-white/40">{DATE_FMT.format(new Date(video.publishedAt))}</p>
+    </button>
+  );
+}
+
+function CarouselRow({ carousels, onOpen }: { carousels: FreeCarousel[]; onOpen: (i: number) => void }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const scrollBy = (dir: 1 | -1) => {
+    const el = scroller.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
+  };
+  const arrow =
+    'absolute top-0 bottom-8 z-10 hidden w-12 items-center justify-center text-white opacity-0 transition group-hover/row:opacity-100 hover:bg-black/30 lg:flex';
+  return (
+    <div className="group/row relative">
+      <div
+        ref={scroller}
+        className="flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:scroll-px-8 sm:gap-4 sm:px-8 lg:scroll-px-12 lg:px-12 [&::-webkit-scrollbar]:hidden"
+      >
+        {carousels.map((c, i) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => onOpen(i)}
+            aria-label={`Abrir carrossel: ${c.title}`}
+            className="group w-[44vw] max-w-[260px] shrink-0 snap-start text-left outline-none sm:w-[220px] lg:w-[240px]"
+          >
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-[#16161a] shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:shadow-2xl group-focus-visible:ring-2 group-focus-visible:ring-[#0071e3]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={c.images[0]} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
+              <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white/90 backdrop-blur">
+                <Images className="h-3 w-3" aria-hidden="true" /> {c.images.length}
+              </span>
+              {c.example && (
+                <span className="absolute left-2 top-2 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-black">
+                  Exemplo
+                </span>
+              )}
+            </div>
+            <p className="mt-2.5 line-clamp-2 text-sm font-medium leading-snug text-white/90 group-hover:text-white">{c.title}</p>
+          </button>
+        ))}
+      </div>
+      <button type="button" onClick={() => scrollBy(-1)} aria-label="Rolar para a esquerda" className={`${arrow} left-0 rounded-r-2xl`}>
+        <ChevronLeft className="h-7 w-7" />
+      </button>
+      <button type="button" onClick={() => scrollBy(1)} aria-label="Rolar para a direita" className={`${arrow} right-0 rounded-l-2xl`}>
+        <ChevronRight className="h-7 w-7" />
+      </button>
+    </div>
+  );
+}
+
+/** Banner do topo. A imagem vem de FREE_BANNER em src/config/freeContent.ts; sem ela, mostra o mosaico de placeholder. */
+function Banner({ videos, onPlay }: { videos: FreeVideo[]; onPlay: () => void }) {
+  return (
+    <div className="relative h-[78svh] min-h-[460px] max-h-[880px] overflow-hidden landscape:max-lg:h-[100svh] landscape:max-lg:min-h-[320px]">
+      {FREE_BANNER.image ? (
+        <picture>
+          {FREE_BANNER.mobileImage && <source media="(max-width: 640px) and (orientation: portrait)" srcSet={FREE_BANNER.mobileImage} />}
+          { }
+          <img src={FREE_BANNER.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        </picture>
+      ) : (
+        // PLACEHOLDER: mosaico inclinado com as thumbnails dos vídeos (some quando FREE_BANNER.image for definido).
+        <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+          <div className="absolute -left-[10%] -top-[30%] grid w-[130%] -rotate-[8deg] grid-cols-3 gap-3 opacity-55 sm:grid-cols-4 lg:-top-[45%] lg:grid-cols-5">
+            {[...videos, ...videos, ...videos, ...videos].slice(0, 25).map((v, i) => (
+              <div key={i} className="aspect-video overflow-hidden rounded-2xl border border-white/10 bg-[#16161a] shadow-2xl">
+                <YouTubeThumb id={v.id} className="h-full w-full object-cover" />
+              </div>
+            ))}
+          </div>
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_10%,rgba(0,113,227,0.25),transparent_55%)]" />
+        </div>
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0c0d10] via-[#0c0d10]/70 to-[#0c0d10]/10" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0c0d10]/90 via-[#0c0d10]/30 to-transparent" />
+
+      <div className="absolute inset-x-0 bottom-0 px-4 pb-10 sm:px-8 sm:pb-14 lg:px-12">
+        <h1 className="max-w-xl text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">{FREE_BANNER.title}</h1>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-white/65 sm:text-base">{FREE_BANNER.subtitle}</p>
+        <button
+          type="button"
+          onClick={onPlay}
+          className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#0071e3]/25 transition hover:bg-[#0077ed] active:scale-[0.98]"
+        >
+          <Play className="h-4 w-4 fill-current" aria-hidden="true" /> Assistir o mais recente
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function FreeContentPage() {
+  const videos = useMemo(() => sortedVideos(), []);
+  const rows = useMemo(() => videoRows(videos), [videos]);
+  const [playing, setPlaying] = useState<FreeVideo | null>(null);
+  const [lightbox, setLightbox] = useState<number | null>(null);
+  const heroRef = useRef<HTMLElement>(null);
+
+  const play = useCallback((v: FreeVideo) => {
+    setPlaying(v);
+    // Rola até o player (depois que ele substitui o banner).
+    requestAnimationFrame(() => heroRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }, []);
+
+  // Esc fecha o player (quando não está em tela cheia nem com o lightbox aberto).
+  useEffect(() => {
+    if (!playing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && lightbox === null && !document.fullscreenElement) {
+        const t = e.target as HTMLElement | null;
+        if (!t?.closest('[aria-label^="Player"]')) setPlaying(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [playing, lightbox]);
+
+  const renderVideoRow = (row: FreeVideo[], i: number) => (
+    <section key={`videos-${i}`} className="mt-10 first:mt-0 sm:mt-12">
+      <RowTitle>{i === 0 ? 'Novos no canal' : i === 1 ? 'Mais vídeos' : 'Do arquivo'}</RowTitle>
+      <div
+        className="grid grid-cols-1 gap-x-4 gap-y-7 px-4 min-[520px]:grid-cols-2 sm:px-8 lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))] lg:px-12"
+        style={{ '--cols': Math.min(row.length, 5) } as React.CSSProperties}
+      >
+        {row.map((v) => (
+          <VideoCard key={v.id} video={v} active={playing?.id === v.id} onSelect={() => play(v)} />
+        ))}
+      </div>
+    </section>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#0c0d10] pb-20 text-white">
+      {/* Topo: logo F no lugar do logo da Apple */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex mix-blend-screen items-center px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 sm:pt-6 lg:px-12">
+        <Link href="/" aria-label="FLMMKR, página inicial" className="pointer-events-auto flex items-center gap-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon-192.png" alt="" width={44} height={44} className="h-10 w-10 sm:h-11 sm:w-11" />
+          <span className="text-sm font-semibold tracking-[0.2em] text-white/85">FLMMKR</span>
+        </Link>
+      </header>
+
+      <main>
+        <section ref={heroRef} className="scroll-mt-0">
+          {playing ? (
+            <div className="bg-black px-0 pb-6 pt-[calc(max(1rem,env(safe-area-inset-top))+3.5rem)] sm:px-8 sm:pt-24 lg:px-12">
+              <div className="mx-auto w-full max-w-[min(100%,calc((100svh-11rem)*16/9))] landscape:max-lg:max-w-[min(100%,calc((100svh-1rem)*16/9))]">
+                <YouTubePlayer videoId={playing.id} title={playing.title} />
+                <div className="mt-4 flex items-start gap-3 px-4 sm:px-0">
+                  <div className="min-w-0 flex-1">
+                    <h1 className="text-lg font-semibold leading-snug sm:text-2xl">{playing.title}</h1>
+                    <p className="mt-1 text-xs text-white/45 sm:text-sm">
+                      {DATE_FMT.format(new Date(playing.publishedAt))} · {formatDuration(playing.durationSeconds)}
+                    </p>
+                  </div>
+                  <a
+                    href={`https://youtu.be/${playing.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hidden shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-white/80 transition hover:bg-white/10 sm:flex"
+                  >
+                    <YouTubeIcon className="h-4 w-4" /> Ver no YouTube
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setPlaying(null)}
+                    aria-label="Fechar o player"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/80 transition hover:bg-white/10"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <Banner videos={videos} onPlay={() => play(videos[0])} />
+          )}
+        </section>
+
+        <div className="relative z-10 pt-6 sm:pt-8">
+          {/* 1ª fileira: vídeos · 2ª: carrosséis (sempre) · demais: vídeos */}
+          {rows.slice(0, 1).map(renderVideoRow)}
+
+          {FREE_CAROUSELS.length > 0 && (
+            <section className="mt-10 sm:mt-12">
+              <RowTitle count={FREE_CAROUSELS.length}>Carrosséis</RowTitle>
+              <CarouselRow carousels={FREE_CAROUSELS} onOpen={setLightbox} />
+            </section>
+          )}
+
+          {rows.slice(1).map((row, i) => renderVideoRow(row, i + 1))}
+        </div>
+      </main>
+
+      {lightbox !== null && <CarouselLightbox carousels={FREE_CAROUSELS} startIndex={lightbox} onClose={() => setLightbox(null)} />}
+      <InAppBrowserNotice />
+    </div>
+  );
+}

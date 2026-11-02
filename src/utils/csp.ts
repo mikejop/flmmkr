@@ -4,6 +4,8 @@ const PANDA = 'https://*.pandavideo.com.br https://player.pandavideo.com.br http
 const ASAAS = 'https://*.asaas.com';
 const TURNSTILE = 'https://challenges.cloudflare.com';
 const YOUTUBE = 'https://www.youtube-nocookie.com https://www.youtube.com';
+// Thumbnails dos vídeos do YouTube (página /gratis).
+const YOUTUBE_IMG = 'https://i.ytimg.com https://img.youtube.com';
 
 export const CSP_REPORT_PATH = '/api/security/csp-report';
 
@@ -39,14 +41,14 @@ function build(mode: CspMode, opts: { strictStyles?: boolean } = {}): string {
   // Essas páginas não renderizam conteúdo de usuário; comentários e perfil ficam na área de membros, com nonce.
   const scriptSrc = mode.nonce
     ? `script-src 'self' 'nonce-${mode.nonce}' 'strict-dynamic'${devEval} ${PANDA} ${ASAAS} ${TURNSTILE} ${GOOGLE_TAGS} ${CLARITY}`
-    : `script-src 'self' 'unsafe-inline'${devEval} ${PANDA} ${ASAAS} ${TURNSTILE} ${GOOGLE_TAGS} ${CLARITY}`;
+    : `script-src 'self' 'unsafe-inline'${devEval} ${PANDA} ${ASAAS} ${TURNSTILE} ${GOOGLE_TAGS} ${CLARITY} https://www.youtube.com`;
   return [
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
     "frame-ancestors 'self'",
     `form-action 'self' ${ASAAS}`,
-    `img-src 'self' data: blob: https://${supa} ${PANDA} ${GOOGLE_TAGS} ${CLARITY} https://img.youtube.com https://images.unsplash.com https://plus.unsplash.com`,
+    `img-src 'self' data: blob: https://${supa} ${PANDA} ${GOOGLE_TAGS} ${CLARITY} ${YOUTUBE_IMG} https://images.unsplash.com https://plus.unsplash.com`,
     `media-src 'self' data: blob: https://${supa} ${PANDA}`,
     "font-src 'self' data: https://fonts.gstatic.com",
     styleSrc,
