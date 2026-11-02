@@ -10,7 +10,7 @@ const afterDays = (days: number) => START + days * DAY_MS;
 
 // Livres: tudo até Primárias. O resto entra em sequência (definido em 31/10/2026).
 const LESSON_RELEASE_AT: Record<string, number> = {
-  'mod2-2': afterDays(0), // Shot Matching: 02/11 12h30
+  'mod2-2': new Date('2026-11-02T20:00:00-03:00').getTime(), // Shot Matching: 02/11 20h (adiado das 12h30)
   'mod2-3': afterDays(1), // Secundárias: +24h
   'mod3-1': afterDays(2), // Criando Look sem Plugins: +48h
   'mod3-2': afterDays(3), // Film Look Creator: +72h
