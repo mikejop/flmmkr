@@ -1,7 +1,5 @@
 /** Conteúdo da página /conteudos: vídeos do YouTube e carrosséis gratuitos. */
 
-import { getMediaUrl } from '@/lib/storage';
-
 export type BannerSlide = {
   id: string;
   /** Imagem do slide. `null` = mosaico com as thumbnails dos vídeos. Tamanho ideal: 2400x1000; vertical 1080x1350 em `mobileImage`. */
@@ -28,13 +26,13 @@ export const FREE_BANNER_SLIDES: BannerSlide[] = [
     subtitle:
       'Aulas, tutoriais e carrosséis gratuitos de color grading e direção de fotografia para editores, videomakers, cinegrafistas e estudantes de audiovisual.',
   },
-  // TESTE: Open Graph do Color Master Produto. Ele tem 720x630: no banner largo é ampliado e corta em cima e embaixo.
+  // Black November do Color Master Produtos (1920x1080, em /public/conteudos/banners).
   {
-    id: 'color-master-produto',
-    image: getMediaUrl('assets/produtos/color-grade-produto/opengraph.jpg'),
-    title: 'Color Master Produtos',
-    subtitle: 'Masterclass de color grading para vídeos de produtos.',
-    cta: { label: 'Conhecer a masterclass', href: '/colormasterproduto' },
+    id: 'black-november-color-master',
+    image: '/conteudos/banners/black-november-color-master.webp',
+    title: 'Black November: Color Master com 50% off',
+    subtitle: 'Masterclass de color grading para vídeos de produtos com metade do preço.',
+    cta: { label: 'Aproveitar a Black November', href: '/colormasterproduto' },
   },
 ];
 
