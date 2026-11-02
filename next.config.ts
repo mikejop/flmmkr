@@ -63,7 +63,7 @@ const nextConfig: NextConfig = {
       { source: '/prisma', destination: '/prisma2/download', permanent: false },
       {
         source: '/color-master',
-        destination: '/produtos/color-master',
+        destination: '/colormasterproduto',
         permanent: false,
       },
       {
@@ -78,7 +78,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/color-grading-publicidade',
-        destination: '/produtos/color-grading-publicidade',
+        destination: '/colormasterproduto',
         permanent: false,
       },
       {
