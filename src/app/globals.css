@@ -338,6 +338,11 @@ main:has([data-hero]) [data-hero-hide] {
   pointer-events: none;
 }
 
+/* /conteudos: a página rola livre. O snap vertical do site (html acima) prendia a rolagem nos cards de vídeo e não deixava voltar ao topo. */
+html:has(.free-content-page) {
+  scroll-snap-type: none;
+}
+
 /* /conteudos: entrada do carrossel no lightbox (vem de baixo ao avançar, de cima ao voltar). */
 @keyframes lbEnterUp {
   from { transform: translateY(40%); opacity: 0; }

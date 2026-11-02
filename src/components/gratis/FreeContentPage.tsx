@@ -188,15 +188,18 @@ function Banner({ videos, onPlay }: { videos: FreeVideo[]; onPlay: () => void })
 export function FreeContentPage({
   channelVideos,
   channelChapters,
+  channelSections,
 }: {
   /** Vídeos públicos do canal, lidos da API do YouTube no servidor. Sem eles, vale a lista fixa FREE_VIDEOS. */
   channelVideos?: FreeVideo[];
   channelChapters?: Record<string, FreeChapter[]>;
+  /** Vídeos de cada seção, vindos das playlists do canal. */
+  channelSections?: Record<string, string[]>;
 }) {
   const videos = useMemo(() => sortedVideos(channelVideos?.length ? channelVideos : undefined), [channelVideos]);
   // Capítulos escritos à mão em FREE_VIDEO_CHAPTERS valem mais que os lidos da descrição.
   const chapters = useMemo(() => ({ ...channelChapters, ...FREE_VIDEO_CHAPTERS }), [channelChapters]);
-  const groups = useMemo(() => videoGroups(videos), [videos]);
+  const groups = useMemo(() => videoGroups(videos, channelSections), [videos, channelSections]);
   const [playing, setPlaying] = useState<FreeVideo | null>(null);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -240,7 +243,7 @@ export function FreeContentPage({
   );
 
   return (
-    <div className="min-h-screen bg-[#0c0d10] pb-20 text-white">
+    <div className="free-content-page min-h-screen bg-[#0c0d10] pb-20 text-white">
       {/* Mesmo menu do topo da landing; os links levam às seções dela. */}
       <SiteHeader
         hrefBase="/"

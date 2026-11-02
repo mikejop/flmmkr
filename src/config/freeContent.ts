@@ -187,25 +187,24 @@ export function sortedVideos(videos: FreeVideo[] = FREE_VIDEOS): FreeVideo[] {
 }
 
 /**
- * SEÇÕES por assunto, pelo título do vídeo (sem diferenciar maiúsculas nem acentos).
- * Um vídeo pode entrar em mais de uma seção. Para criar outra, acrescente aqui título, âncora e regra.
+ * SEÇÕES por assunto: cada uma é ligada a uma playlist do canal no YouTube.
+ * Vídeo que entra na playlist aparece na seção sozinho. Para criar outra seção, acrescente título, âncora e o ID da playlist.
  */
-export const VIDEO_SECTIONS: { id: string; title: string; match: RegExp }[] = [
-  { id: 'color-grading', title: 'Color Grading', match: /color\s*grading/ },
-  { id: 'direcao-de-fotografia', title: 'Direção de Fotografia', match: /(direcao|diretor|diretores) de fotografia/ },
+export const VIDEO_SECTIONS: { id: string; title: string; playlistId: string }[] = [
+  { id: 'color-grading', title: 'Color Grading', playlistId: 'PLNrASrhAq20VvYe93n8El_1hynmt620al' },
+  { id: 'direcao-de-fotografia', title: 'Direção de Fotografia', playlistId: 'PLCUZJ8YPbX0I' },
 ];
 
-const normalize = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-
 /**
- * Organiza a página: os mais novos (uma linha, até 5), as seções por assunto e o resto.
+ * Organiza a página: os mais novos (uma linha, até 5), as seções (vídeos de cada playlist) e o resto.
  * Do resto, os 5 mais novos ficam em "Mais vídeos" e os outros em "Do arquivo" (recolhido).
  */
-export function videoGroups(videos: FreeVideo[]) {
+export function videoGroups(videos: FreeVideo[], sectionIds: Record<string, string[]> = {}) {
   const latest = videos.length > 5 ? videos.slice(0, 5) : videos.slice(0, Math.ceil(videos.length / 2));
-  const sections = VIDEO_SECTIONS.map((s) => ({ ...s, videos: videos.filter((v) => s.match.test(normalize(v.title))) })).filter(
-    (s) => s.videos.length
-  );
+  const sections = VIDEO_SECTIONS.map((s) => {
+    const ids = new Set(sectionIds[s.id] ?? []);
+    return { ...s, videos: videos.filter((v) => ids.has(v.id)) };
+  }).filter((s) => s.videos.length);
   const used = new Set([...latest, ...sections.flatMap((s) => s.videos)].map((v) => v.id));
   const others = videos.filter((v) => !used.has(v.id));
   return { latest, sections, more: others.slice(0, 5), archive: others.slice(5) };

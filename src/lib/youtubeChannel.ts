@@ -1,5 +1,5 @@
 import 'server-only';
-import type { FreeChapter, FreeVideo } from '@/config/freeContent';
+import { VIDEO_SECTIONS, type FreeChapter, type FreeVideo } from '@/config/freeContent';
 import { getServerSecret } from '@/utils/serverSecrets';
 
 /**
@@ -15,7 +15,12 @@ const API = 'https://www.googleapis.com/youtube/v3';
 // Teto de vídeos lidos do canal (50 por página da API).
 const MAX_PAGES = 6;
 
-export type ChannelVideos = { videos: FreeVideo[]; chapters: Record<string, FreeChapter[]> };
+export type ChannelVideos = {
+  videos: FreeVideo[];
+  chapters: Record<string, FreeChapter[]>;
+  /** IDs dos vídeos de cada seção (id da seção → vídeos da playlist dela). */
+  sections: Record<string, string[]>;
+};
 
 type ApiVideo = {
   id: string;
@@ -63,22 +68,28 @@ async function isShort(id: string, revalidate: number): Promise<boolean> {
   }
 }
 
+/** IDs dos vídeos de uma playlist, na ordem dela (até MAX_PAGES páginas de 50). */
+async function playlistVideoIds(playlistId: string, key: string, revalidate: number): Promise<string[]> {
+  const ids: string[] = [];
+  let pageToken = '';
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const res = await api<{ items: { contentDetails: { videoId: string } }[]; nextPageToken?: string }>(
+      'playlistItems',
+      { part: 'contentDetails', playlistId, maxResults: '50', ...(pageToken && { pageToken }) },
+      key,
+      revalidate
+    );
+    ids.push(...res.items.map((i) => i.contentDetails.videoId));
+    if (!res.nextPageToken) break;
+    pageToken = res.nextPageToken;
+  }
+  return ids;
+}
+
 export async function getChannelVideos(revalidate: number): Promise<ChannelVideos | null> {
   try {
     const key = await getServerSecret('youtubeApiKey');
-    const ids: string[] = [];
-    let pageToken = '';
-    for (let page = 0; page < MAX_PAGES; page++) {
-      const res = await api<{ items: { contentDetails: { videoId: string } }[]; nextPageToken?: string }>(
-        'playlistItems',
-        { part: 'contentDetails', playlistId: UPLOADS_PLAYLIST, maxResults: '50', ...(pageToken && { pageToken }) },
-        key,
-        revalidate
-      );
-      ids.push(...res.items.map((i) => i.contentDetails.videoId));
-      if (!res.nextPageToken) break;
-      pageToken = res.nextPageToken;
-    }
+    const ids = await playlistVideoIds(UPLOADS_PLAYLIST, key, revalidate);
 
     const details: ApiVideo[] = [];
     for (let i = 0; i < ids.length; i += 50) {
@@ -106,6 +117,11 @@ export async function getChannelVideos(revalidate: number): Promise<ChannelVideo
     const shorts = await Promise.all(published.map(({ v, seconds }) => (seconds <= 180 ? isShort(v.id, revalidate) : false)));
     const kept = published.filter((_, i) => !shorts[i]);
 
+    // Seções: quem decide são as playlists do canal. Só entram vídeos que já passaram nos filtros acima.
+    const keptIds = new Set(kept.map(({ v }) => v.id));
+    const lists = await Promise.all(VIDEO_SECTIONS.map((sec) => playlistVideoIds(sec.playlistId, key, revalidate)));
+    const sections = Object.fromEntries(VIDEO_SECTIONS.map((sec, i) => [sec.id, lists[i].filter((id) => keptIds.has(id))]));
+
     const chapters: Record<string, FreeChapter[]> = {};
     for (const { v } of kept) {
       const c = parseChapters(v.snippet.description);
@@ -119,6 +135,7 @@ export async function getChannelVideos(revalidate: number): Promise<ChannelVideo
         durationSeconds: seconds,
       })),
       chapters,
+      sections,
     };
   } catch (err) {
     console.error('[conteudos] falha ao buscar os vídeos do YouTube; usando a lista fixa.', err);
