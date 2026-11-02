@@ -11,6 +11,7 @@ import {
   sortedVideos,
   videoRows,
   type FreeCarousel,
+  type FreeChapter,
   type FreeVideo,
 } from '@/config/freeContent';
 import { YouTubePlayer } from '@/components/gratis/YouTubePlayer';
@@ -180,8 +181,17 @@ function Banner({ videos, onPlay }: { videos: FreeVideo[]; onPlay: () => void })
   );
 }
 
-export function FreeContentPage() {
-  const videos = useMemo(() => sortedVideos(), []);
+export function FreeContentPage({
+  channelVideos,
+  channelChapters,
+}: {
+  /** Vídeos públicos do canal, lidos da API do YouTube no servidor. Sem eles, vale a lista fixa FREE_VIDEOS. */
+  channelVideos?: FreeVideo[];
+  channelChapters?: Record<string, FreeChapter[]>;
+}) {
+  const videos = useMemo(() => sortedVideos(channelVideos?.length ? channelVideos : undefined), [channelVideos]);
+  // Capítulos escritos à mão em FREE_VIDEO_CHAPTERS valem mais que os lidos da descrição.
+  const chapters = useMemo(() => ({ ...channelChapters, ...FREE_VIDEO_CHAPTERS }), [channelChapters]);
   const rows = useMemo(() => videoRows(videos), [videos]);
   const [playing, setPlaying] = useState<FreeVideo | null>(null);
   const [lightbox, setLightbox] = useState<number | null>(null);
@@ -237,7 +247,7 @@ export function FreeContentPage() {
           {playing ? (
             <div className="bg-black px-0 pb-6 pt-4 sm:px-8 sm:pt-6 lg:px-12">
               <div className="mx-auto w-full max-w-[min(100%,calc((100svh-14rem)*16/9))] landscape:max-lg:max-w-[min(100%,calc((100svh-1rem)*16/9))]">
-                <YouTubePlayer videoId={playing.id} title={playing.title} chapters={FREE_VIDEO_CHAPTERS[playing.id]} />
+                <YouTubePlayer videoId={playing.id} title={playing.title} chapters={chapters[playing.id]} />
                 <div className="mt-4 flex items-start gap-3 px-4 sm:px-0">
                   <div className="min-w-0 flex-1">
                     <h1 className="text-lg font-semibold leading-snug sm:text-2xl">{playing.title}</h1>

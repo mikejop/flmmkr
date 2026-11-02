@@ -36,6 +36,9 @@ export const FREE_VIDEOS: FreeVideo[] = [
   { id: 'ZFvfLvOVXMs', title: '[DaVinci Resolve] Técnica para Fazer o Efeito Black Pro Mist em 5 minutos', publishedAt: '2024-03-09T04:30:31-08:00', durationSeconds: 314 },
   { id: 'R94rMvTaOAo', title: 'Eu Descobri o SEGREDO para um Look Cinematográfico com Dehancer Pro!', publishedAt: '2024-03-06T04:42:09-08:00', durationSeconds: 692 },
   { id: 'v62DHZ-ktpA', title: 'Direção de Fotografia: Os Fundamentos da Cor, Câmeras e Planejamento Técnico | Aula 02', publishedAt: '2025-09-03T06:00:06-07:00', durationSeconds: 7785 },
+  { id: 'jZndI-sup9E', title: 'DaVinci Resolve: Z CAM Z-Log para Rec709 (Guia Definitivo)', publishedAt: '2025-11-25T11:00:44-08:00', durationSeconds: 298 },
+  { id: 'doZ8-dEeebY', title: 'O Jeito Certo de Converter F-Log para Rec709 (Sem Erros)', publishedAt: '2025-11-25T06:01:05-08:00', durationSeconds: 139 },
+  { id: 'Yhyw5lH1cs8', title: 'Como Fazer COLOR GRADING em Imagens de Celular que NÃO É iPhone: Tratamento Profissional', publishedAt: '2025-11-24T12:49:07-08:00', durationSeconds: 1361 },
 ];
 
 export type FreeChapter = {
@@ -125,6 +128,20 @@ export const FREE_VIDEO_CHAPTERS: Record<string, FreeChapter[]> = {
     { start: 9982, title: "Tamanho do sensor: Full Frame, APS-C e Fator de Corte (Crop Factor)" },
     { start: 10513, title: "Construção de iluminação: Mapa de luz e temperatura de cor (Kelvin)" },
     { start: 10998, title: "Técnicas de composição visual, planos e teoria das cores na prática" },
+  ],
+  'Yhyw5lH1cs8': [
+    { start: 0, title: 'Introdução e oferta do curso de Color Grading' },
+    { start: 45, title: 'Gerenciamento de Cores (IDT/ODT) e DaVinci Wide Gamut' },
+    { start: 238, title: 'Preparação da Estrutura de Nodes para a correção' },
+    { start: 270, title: 'Ajuste de Luminância com False Color' },
+    { start: 408, title: 'Correção de Balanço de Branco e Contraste' },
+    { start: 447, title: 'Ajuste Fino de Saturação (HSL)' },
+    { start: 518, title: 'Correção Secundária (Qualify) e Alinhamento do Tom de Pele' },
+    { start: 799, title: 'Início do Color Grading: Efeitos de Profundidade (Depth) e Bloom' },
+    { start: 963, title: 'Aplicação de Split Tone e Color Adjust' },
+    { start: 1069, title: 'Ajuste Global, Noise Reduction e Film Grain' },
+    { start: 1183, title: 'Efeitos Extras: Color Boost e Prism Blur' },
+    { start: 1297, title: 'Mensagem Final e Convite' },
   ],
 };
 
