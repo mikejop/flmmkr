@@ -168,16 +168,18 @@ function Banner({ videos, onPlay }: { videos: FreeVideo[]; onPlay: () => void })
       <div className="absolute inset-0 bg-gradient-to-t from-[#0c0d10] via-[#0c0d10]/70 to-[#0c0d10]/10" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#0c0d10]/90 via-[#0c0d10]/30 to-transparent" />
 
-      <div className="absolute inset-x-0 bottom-0 px-4 pb-10 sm:px-8 sm:pb-14 lg:px-12">
-        <h1 className="max-w-xl text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">{FREE_BANNER.title}</h1>
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-white/65 sm:text-base">{FREE_BANNER.subtitle}</p>
-        <button
-          type="button"
-          onClick={onPlay}
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#0071e3]/25 transition hover:bg-[#0077ed] active:scale-[0.98]"
-        >
-          <Play className="h-4 w-4 fill-current" aria-hidden="true" /> Assistir o mais recente
-        </button>
+      <div className="absolute inset-x-0 bottom-0 pb-10 sm:pb-14">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-8 lg:px-12">
+          <h1 className="max-w-xl text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">{FREE_BANNER.title}</h1>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-white/65 sm:text-base">{FREE_BANNER.subtitle}</p>
+          <button
+            type="button"
+            onClick={onPlay}
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#0071e3]/25 transition hover:bg-[#0077ed] active:scale-[0.98]"
+          >
+            <Play className="h-4 w-4 fill-current" aria-hidden="true" /> Assistir o mais recente
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -253,7 +255,7 @@ export function FreeContentPage({
         <section ref={heroRef} className="scroll-mt-13">
           {playing ? (
             <div className="bg-black px-0 pb-6 pt-4 sm:px-8 sm:pt-6 lg:px-12">
-              <div className="mx-auto w-full max-w-[min(100%,calc((100svh-14rem)*16/9))] landscape:max-lg:max-w-[min(100%,calc((100svh-1rem)*16/9))]">
+              <div className="mx-auto w-full max-w-[min(100%,1280px,calc((100svh-14rem)*16/9))] landscape:max-lg:max-w-[min(100%,calc((100svh-1rem)*16/9))]">
                 <YouTubePlayer videoId={playing.id} title={playing.title} chapters={chapters[playing.id]} />
                 <div className="mt-4 flex items-start gap-3 px-4 sm:px-0">
                   <div className="min-w-0 flex-1">
@@ -286,7 +288,8 @@ export function FreeContentPage({
           )}
         </section>
 
-        <div className="relative z-10 pt-6 sm:pt-8">
+        {/* Conteúdo numa coluna de no máximo 1280px, centralizada em telas maiores. */}
+        <div className="relative z-10 mx-auto max-w-[1280px] pt-6 sm:pt-8">
           {/* 1ª fileira: vídeos · 2ª: carrosséis (sempre) · demais: vídeos */}
           {rows.slice(0, 1).map(renderVideoRow)}
 
@@ -308,14 +311,11 @@ export function FreeContentPage({
                   onClick={() => setArchiveOpen((o) => !o)}
                   aria-expanded={archiveOpen}
                   aria-controls="do-arquivo"
-                  className="group flex w-full items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left text-lg font-semibold tracking-tight text-white transition hover:bg-white/[0.06] sm:text-xl"
+                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-white/50 transition hover:text-white"
                 >
                   Do arquivo
-                  <span className="text-sm font-normal text-white/35">{rows.slice(2).flat().length}</span>
-                  <span className="ml-auto flex items-center gap-1 text-xs font-medium text-white/60 group-hover:text-white">
-                    {archiveOpen ? 'Ocultar' : 'Mostrar'}
-                    <ChevronDown className={`h-4 w-4 transition-transform ${archiveOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
-                  </span>
+                  <span className="text-white/30">{rows.slice(2).flat().length}</span>
+                  <ChevronDown className={`h-4 w-4 transition-transform ${archiveOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
               </h2>
               {archiveOpen && (
