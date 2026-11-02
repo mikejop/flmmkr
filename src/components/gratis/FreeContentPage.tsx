@@ -249,21 +249,28 @@ function Banner({ videos, onPlay }: { videos: FreeVideo[]; onPlay: () => void })
             className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${i === active ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
           >
             <SlideBackground slide={slide} videos={videos} />
-            {/* Mesmo degradê (de baixo e da esquerda) nos dois tipos de slide; na imagem ele é mais leve, para ela ficar nítida. */}
+            {/* Mesmo degradê (de baixo e da esquerda) nos dois tipos de slide; na arte ele fica só nas bordas, para ela ficar legível. */}
             <div
               className={`absolute inset-0 bg-gradient-to-t ${
-                slide.image ? 'from-[#0c0d10] via-[#0c0d10]/25 to-transparent' : 'from-[#0c0d10] via-[#0c0d10]/70 to-[#0c0d10]/10'
+                slide.image ? 'from-[#0c0d10]/90 via-transparent to-transparent' : 'from-[#0c0d10] via-[#0c0d10]/70 to-[#0c0d10]/10'
               }`}
             />
             <div
               className={`absolute inset-0 bg-gradient-to-r ${
-                slide.image ? 'from-[#0c0d10]/80 via-[#0c0d10]/10 to-transparent' : 'from-[#0c0d10]/90 via-[#0c0d10]/30 to-transparent'
+                slide.image ? 'from-[#0c0d10]/45 via-transparent to-transparent' : 'from-[#0c0d10]/90 via-[#0c0d10]/30 to-transparent'
               }`}
             />
 
             <div className="absolute inset-x-0 bottom-0 pb-14 sm:pb-16">
               <div className="mx-auto max-w-[1280px] px-4 sm:px-8 lg:px-12">
-                <Title className="max-w-xl text-3xl landscape:max-lg:max-w-[52%] font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">{slide.title}</Title>
+                {/* Na arte (slide com imagem) o título é menor, para ficar abaixo do texto que já vem desenhado nela. */}
+                <Title
+                  className={`max-w-xl landscape:max-lg:max-w-[52%] font-semibold tracking-tight text-white ${
+                    slide.image ? 'text-xl sm:text-2xl lg:text-[1.75rem]' : 'text-3xl sm:text-4xl lg:text-5xl'
+                  }`}
+                >
+                  {slide.title}
+                </Title>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-white/65 sm:text-base landscape:max-lg:max-w-[52%]">{slide.subtitle}</p>
                 {slide.cta ? (
                   // <Link> pré-carrega a página assim que o banner aparece: o clique abre na hora. Se ainda não carregou, o botão mostra que está carregando.
