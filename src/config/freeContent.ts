@@ -47,32 +47,17 @@ export type FreeCarousel = {
   example?: boolean;
 };
 
+const slides = (dir: string, count: number) =>
+  Array.from({ length: count }, (_, i) => `/gratis/carrosseis/${dir}/${String(i + 1).padStart(2, '0')}.webp`);
+
 /**
- * CARROSSÉIS: coloque os reais aqui (imagens em /public/gratis/carrosseis/<nome>/01.webp, 02.webp...)
- * e apague os dois de exemplo abaixo.
+ * CARROSSÉIS, do mais novo para o mais antigo. Imagens em /public/gratis/carrosseis/<nome>/01.webp, 02.webp...
+ * Para adicionar um: crie a pasta com as imagens numeradas e acrescente uma linha aqui.
  */
 export const FREE_CAROUSELS: FreeCarousel[] = [
-  {
-    id: 'exemplo-dicas',
-    title: 'Exemplo: dicas de scopes',
-    example: true,
-    images: [
-      '/images/dicas/parade.webp',
-      '/images/dicas/waveform-luminancia.webp',
-      '/images/dicas/waveform-extents.webp',
-      '/images/dicas/skin-tone-indicator.webp',
-    ],
-  },
-  {
-    id: 'exemplo-gerenciamento',
-    title: 'Exemplo: gerenciamento de cores',
-    example: true,
-    images: [
-      '/images/gerenciamento-cores/color-manager.webp',
-      '/images/gerenciamento-cores/aces-input.webp',
-      '/images/gerenciamento-cores/aces-output.webp',
-    ],
-  },
+  { id: 'tom-de-pele', title: 'Tom de pele: correção rápida no DaVinci Resolve', images: slides('tom-de-pele', 10) },
+  { id: 'shot-matching-passo-a-passo', title: 'Shot matching: o passo a passo', images: slides('shot-matching-passo-a-passo', 10) },
+  { id: 'shot-matching-etapa-esquecida', title: 'Shot matching: a etapa que você está esquecendo', images: slides('shot-matching-etapa-esquecida', 8) },
 ];
 
 export const YT_THUMB = (id: string, size: 'maxresdefault' | 'hqdefault' = 'maxresdefault') =>
