@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link, { useLinkStatus } from 'next/link';
 import { ChevronDown, ChevronLeft, ChevronRight, Play, X, Images } from 'lucide-react';
 import { YouTubeIcon } from '@/components/SocialIcons';
 import {
@@ -168,6 +169,16 @@ function CarouselRow({ carousels, onOpen }: { carousels: FreeCarousel[]; onOpen:
   );
 }
 
+/** Seta do botão do banner; vira um spinner enquanto a página de destino carrega (mesmo tamanho, sem pular). */
+function CtaPendingIcon() {
+  const { pending } = useLinkStatus();
+  return pending ? (
+    <span role="status" aria-label="Carregando" className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+  ) : (
+    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+  );
+}
+
 /** Fundo de um slide: a imagem ocupando o banner inteiro ou, sem imagem, o mosaico com as thumbnails dos vídeos. */
 function SlideBackground({ slide, videos }: { slide: BannerSlide; videos: FreeVideo[] }) {
   if (!slide.image) {
@@ -244,12 +255,14 @@ function Banner({ videos, onPlay }: { videos: FreeVideo[]; onPlay: () => void })
                 <Title className="max-w-xl text-3xl landscape:max-lg:max-w-[52%] font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">{slide.title}</Title>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-white/65 sm:text-base landscape:max-lg:max-w-[52%]">{slide.subtitle}</p>
                 {slide.cta ? (
-                  <a
+                  // <Link> pré-carrega a página assim que o banner aparece: o clique abre na hora. Se ainda não carregou, o botão mostra que está carregando.
+                  <Link
                     href={slide.cta.href}
+                    prefetch
                     className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#0071e3]/25 transition hover:bg-[#0077ed] active:scale-[0.98]"
                   >
-                    {slide.cta.label} <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
+                    {slide.cta.label} <CtaPendingIcon />
+                  </Link>
                 ) : (
                   <button
                     type="button"
