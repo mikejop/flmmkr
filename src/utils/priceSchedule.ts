@@ -67,7 +67,8 @@ export function getCurrentBatchPrice(now: Date = new Date()): BatchPriceInfo {
   if (t <= new Date(LOTE2_END_ISO).getTime()) return build('lot125', 95, 125, 15, '2º Lote Promocional', '19/10/2026');
   if (t <= new Date(LOTE3_END_ISO).getTime()) return build('lot150', 95, 150, 10, '3º Lote Promocional', '22/10/2026');
   if (t < new Date(BLACK_NOVEMBER_START_ISO).getTime()) return build('preBlack', REGULAR_PRICE, REGULAR_PRICE, 0, 'Preço Oficial', '30/10/2026 às 12:30');
-  if (isBlackNovember(now)) return build('black', 95, REGULAR_PRICE, 7, 'Black November', '30/11/2026');
+  // Sem data de fim: o cliente não vê até quando vai a Black November (na página é só "tempo limitado").
+  if (isBlackNovember(now)) return build('black', 95, REGULAR_PRICE, 7, 'Black November');
   return build('full', Math.round(REGULAR_PRICE * (1 - FULL_PRICE_PROMO_PERCENT / 100)), REGULAR_PRICE, 3, 'Preço Oficial Regular');
 }
 
