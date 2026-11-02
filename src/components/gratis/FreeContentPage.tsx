@@ -20,6 +20,7 @@ import {
   type FreeVideo,
 } from '@/config/freeContent';
 import { YouTubePlayer } from '@/components/gratis/YouTubePlayer';
+import { ColorMasterAd, colorMasterAdsOn } from '@/components/gratis/ColorMasterAd';
 import { CarouselLightbox } from '@/components/gratis/CarouselLightbox';
 import { InAppBrowserNotice } from '@/components/gratis/InAppBrowserNotice';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -356,24 +357,38 @@ export function FreeContentPage({
   const [archiveOpen, setArchiveOpen] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
 
-  const play = useCallback((v: FreeVideo) => {
+  // Black November: anúncio do Color Master antes de cada vídeo (com contador de 5 s) e quando ele acaba.
+  const [ad, setAd] = useState<null | { kind: 'pre'; video: FreeVideo } | { kind: 'post' }>(null);
+  const [adsOn, setAdsOn] = useState(false);
+
+  const start = useCallback((v: FreeVideo) => {
     setPlaying(v);
     // Rola até o player (depois que ele substitui o banner).
     requestAnimationFrame(() => heroRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, []);
 
+  const play = useCallback(
+    (v: FreeVideo) => {
+      const on = colorMasterAdsOn();
+      setAdsOn(on);
+      if (on) setAd({ kind: 'pre', video: v });
+      else start(v);
+    },
+    [start]
+  );
+
   // Esc fecha o player (quando não está em tela cheia nem com o lightbox aberto).
   useEffect(() => {
     if (!playing) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && lightbox === null && !document.fullscreenElement) {
+      if (e.key === 'Escape' && lightbox === null && !ad && !document.fullscreenElement) {
         const t = e.target as HTMLElement | null;
         if (!t?.closest('[aria-label^="Player"]')) setPlaying(null);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [playing, lightbox]);
+  }, [playing, lightbox, ad]);
 
   const renderVideoRow = (row: FreeVideo[], title?: string, id?: string, count?: number) => (
     <section key={id ?? title} id={id} className="mt-10 scroll-mt-16 first:mt-0 sm:mt-12">
@@ -402,13 +417,29 @@ export function FreeContentPage({
         }}
       />
       <LoginModal isOpen={loginOpen} onClose={() => setLoginOpen(false)} />
+      {ad && (
+        <ColorMasterAd
+          key={ad.kind === 'pre' ? `pre-${ad.video.id}` : 'post'}
+          countdown={ad.kind === 'pre'}
+          onDone={() => {
+            setAd(null);
+            if (ad.kind === 'pre') start(ad.video);
+          }}
+        />
+      )}
 
       <main>
         <section ref={heroRef} className="scroll-mt-13">
           {playing ? (
             <div className="bg-black px-0 pb-6 pt-4 sm:px-8 sm:pt-6 lg:px-12">
               <div className="mx-auto w-full max-w-[min(100%,1280px,calc((100svh-14rem)*16/9))] landscape:max-lg:max-w-[min(100%,calc((100svh-1rem)*16/9))]">
-                <YouTubePlayer videoId={playing.id} title={playing.title} chapters={chapters[playing.id]} />
+                <YouTubePlayer
+                  videoId={playing.id}
+                  title={playing.title}
+                  chapters={chapters[playing.id]}
+                  promo={adsOn}
+                  onEnded={adsOn ? () => setAd({ kind: 'post' }) : undefined}
+                />
                 <div className="mt-4 flex items-start gap-3 px-4 sm:px-0">
                   <div className="min-w-0 flex-1">
                     <h1 className="text-lg font-semibold leading-snug sm:text-2xl">{playing.title}</h1>

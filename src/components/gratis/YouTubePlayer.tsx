@@ -13,8 +13,47 @@ import {
   Maximize,
   Minimize,
   Check,
+  ChevronRight,
 } from 'lucide-react';
+import Link from 'next/link';
+import gsap from 'gsap';
 import { YT_THUMB, type FreeChapter } from '@/config/freeContent';
+import { BN_PERCENT_OFF } from '@/components/BlackNovember';
+import { COLOR_MASTER_HREF } from '@/components/gratis/ColorMasterAd';
+
+/** Botão da promoção durante o vídeo: fica 5 s na tela. */
+const PROMO_MS = 5000;
+/** Vídeos a partir de 4 min: promoção a cada 25%. Mais curtos: uma vez, aos 30 s. */
+const promoTimes = (duration: number) =>
+  duration >= 240 ? [0.25, 0.5, 0.75].map((f) => f * duration) : duration > 30 ? [30] : [];
+
+/** Botão azul no canto inferior direito do player: entra e sai com GSAP (acelera e desacelera). */
+function PromoButton({ onHidden }: { onHidden: () => void }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tl = gsap.timeline({ onComplete: onHidden });
+    tl.fromTo(el, { autoAlpha: 0, y: 24, scale: 0.92 }, { autoAlpha: 1, y: 0, scale: 1, duration: reduce ? 0 : 0.8, ease: 'power3.inOut' })
+      .to(el, { autoAlpha: 0, y: 16, scale: 0.96, duration: reduce ? 0 : 0.7, ease: 'power2.inOut' }, PROMO_MS / 1000 - (reduce ? 0 : 0.7));
+    return () => {
+      tl.kill();
+    };
+  }, [onHidden]);
+
+  return (
+    <Link
+      ref={ref}
+      href={COLOR_MASTER_HREF}
+      prefetch
+      style={{ visibility: 'hidden' }}
+      className="absolute bottom-20 right-3 z-20 flex items-center gap-2 rounded-full bg-[#0071e3] py-2.5 pl-4 pr-3 text-xs font-semibold text-white shadow-lg shadow-black/40 transition-colors hover:bg-[#0077ed] sm:bottom-24 sm:right-5 sm:text-sm"
+    >
+      Black November: Color Master® com {BN_PERCENT_OFF}% OFF <ChevronRight className="h-4 w-4" aria-hidden="true" />
+    </Link>
+  );
+}
 
 /** Parte da YouTube IFrame API usada aqui (https://developers.google.com/youtube/iframe_api_reference). */
 type YTPlayer = {
@@ -120,7 +159,25 @@ type FsElement = HTMLElement & { webkitRequestFullscreen?: () => void };
  * Ao escolher uma resolução, o iframe é renderizado nesse tamanho (ex.: 1920x1080) e reduzido com CSS para caber na tela.
  * A resolução que o YouTube está usando de fato aparece no menu; com conexão lenta ela pode ficar abaixo da escolhida.
  */
-export function YouTubePlayer({ videoId, title, chapters = [] }: { videoId: string; title: string; chapters?: FreeChapter[] }) {
+export function YouTubePlayer({
+  videoId,
+  title,
+  chapters = [],
+  promo = false,
+  onEnded,
+}: {
+  videoId: string;
+  title: string;
+  chapters?: FreeChapter[];
+  /** Mostra o botão da promoção do Color Master durante o vídeo. */
+  promo?: boolean;
+  /** Chamado quando o vídeo chega ao fim. */
+  onEnded?: () => void;
+}) {
+  const onEndedRef = useRef(onEnded);
+  useEffect(() => {
+    onEndedRef.current = onEnded;
+  });
   const wrapRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayer | null>(null);
@@ -218,6 +275,7 @@ export function YouTubePlayer({ videoId, title, chapters = [] }: { videoId: stri
             setState(e.data);
             // Ao pausar, os controles voltam; ao retomar, somem depois de alguns segundos.
             if (e.data !== STATE.PLAYING) setControlsVisible(true);
+            if (e.data === STATE.ENDED) onEndedRef.current?.();
             if (e.data === STATE.PLAYING) {
               setStarted(true);
               setDuration(e.target.getDuration());
@@ -486,6 +544,21 @@ export function YouTubePlayer({ videoId, title, chapters = [] }: { videoId: stri
       }
     : undefined;
   const ended = state === STATE.ENDED;
+
+  // Promoção: cada marca dispara uma vez por vídeo, só se o vídeo passar por ela tocando (pular por cima não dispara).
+  const promoShownRef = useRef<Set<number>>(new Set());
+  const [promoOn, setPromoOn] = useState(false);
+  useEffect(() => {
+    promoShownRef.current = new Set();
+  }, [videoId]);
+  useEffect(() => {
+    if (!promo || !playing || promoOn || !duration) return;
+    const due = promoTimes(duration).find((t) => time >= t && time < t + 3 && !promoShownRef.current.has(t));
+    if (due === undefined) return;
+    promoShownRef.current.add(due);
+    setPromoOn(true);
+  }, [promo, playing, promoOn, duration, time]);
+  const hidePromo = useCallback(() => setPromoOn(false), []);
   const visible = controlsVisible || !playing || Boolean(menu);
   const btn =
     'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/90 transition hover:bg-white/15 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0071e3] disabled:opacity-35';
@@ -501,8 +574,13 @@ export function YouTubePlayer({ videoId, title, chapters = [] }: { videoId: stri
         fullscreen ? 'fixed inset-0 z-[100] h-[100dvh] w-screen' : 'aspect-video w-full rounded-none sm:rounded-3xl'
       } ${visible ? '' : 'cursor-none'}`}
     >
-      {/* iframe do YouTube */}
-      <div ref={hostRef} style={hostStyle} className="absolute inset-0 [&_iframe]:absolute [&_iframe]:inset-0 [&_iframe]:h-full [&_iframe]:w-full" />
+      {/* iframe do YouTube, 90px mais alto em cima e embaixo: o vídeo continua do mesmo tamanho, mas o título, "Mais vídeos"
+          e o logo que o YouTube mostra ao começar e ao pular ficam nessas faixas, cortadas pelo player. */}
+      <div
+        ref={hostRef}
+        style={hostStyle}
+        className="absolute inset-0 [&_iframe]:absolute [&_iframe]:inset-x-0 [&_iframe]:top-[-90px] [&_iframe]:h-[calc(100%+180px)] [&_iframe]:w-full"
+      />
 
       {/* Capa enquanto o player carrega */}
       {!ready && (
@@ -527,6 +605,8 @@ export function YouTubePlayer({ videoId, title, chapters = [] }: { videoId: stri
           <VolumeX className="h-4 w-4" aria-hidden="true" /> Ativar som
         </button>
       )}
+
+      {promoOn && <PromoButton key={videoId} onHidden={hidePromo} />}
 
       {/* Fim do vídeo: cobre as sugestões do YouTube */}
       {ended && (
