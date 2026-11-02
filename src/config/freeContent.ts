@@ -43,6 +43,8 @@ export type FreeVideo = {
   /** Data de publicação no YouTube (ISO). Define a ordem: do mais novo para o mais antigo. */
   publishedAt: string;
   durationSeconds: number;
+  /** Resumo da descrição do YouTube (vem da API; usado nos dados para o Google e as IAs). */
+  description?: string;
 };
 
 /** Título, data e duração tirados da página de cada vídeo no YouTube em 01/11/2026. */
@@ -69,6 +71,46 @@ export const HIDDEN_VIDEO_IDS = new Set([
   'LnomXJIYink', // Como fotometrar usando o celular
   'H-dVFGSrIWI', // A Ferramenta Secreta dos Diretores de Fotografia para Planejar a Luz
 ]);
+
+/**
+ * Texto e perguntas frequentes do fim da página. Ficam visíveis e são o que buscadores e IAs leem para entender a página
+ * e responder perguntas (SEO, AEO e GEO). Respostas curtas, diretas e só com fatos.
+ */
+export const FREE_ABOUT =
+  'Esta página reúne todos os conteúdos gratuitos de Michael Oliveira (FLMMKR) sobre color grading no DaVinci Resolve e direção de fotografia: aulas e tutoriais em vídeo do canal @mikeflmmkr no YouTube e carrosséis com o passo a passo das técnicas. Os conteúdos são para editores de vídeo, videomakers, cinegrafistas e estudantes de audiovisual, do nível iniciante ao intermediário. Todo vídeo novo publicado no canal aparece aqui automaticamente.';
+
+export const FREE_FAQ: { question: string; answer: string }[] = [
+  {
+    question: 'Os conteúdos desta página são gratuitos?',
+    answer:
+      'Sim. Todos os vídeos e carrosséis são gratuitos e não pedem cadastro. Os vídeos são do canal @mikeflmmkr no YouTube e podem ser assistidos aqui mesmo.',
+  },
+  {
+    question: 'O que é color grading?',
+    answer:
+      'Color grading é a etapa da pós-produção em que se trabalham cor, contraste e saturação da imagem para dar unidade às cenas e criar o clima (o look) do vídeo. Ele vem depois da correção de cor, que acerta exposição, balanço de branco e tom de pele.',
+  },
+  {
+    question: 'Qual a diferença entre correção de cor e color grading?',
+    answer:
+      'A correção de cor deixa a imagem tecnicamente correta: exposição, balanço de branco, contraste e tons de pele naturais, com os takes iguais entre si (shot matching). O color grading vem depois e é a parte criativa, que define o visual e a emoção do filme.',
+  },
+  {
+    question: 'O que faz um diretor de fotografia?',
+    answer:
+      'O diretor de fotografia é responsável pela imagem do filme: planeja a luz, a câmera, as lentes, o enquadramento e a paleta de cores junto com a direção, e garante que o visual planejado chegue à tela.',
+  },
+  {
+    question: 'Qual programa é usado nas aulas de color grading?',
+    answer:
+      'O DaVinci Resolve. A versão gratuita do programa serve para praticar a maior parte das técnicas mostradas; alguns vídeos também usam plugins, como o Dehancer Pro.',
+  },
+  {
+    question: 'Quem ensina nesses conteúdos?',
+    answer:
+      'Michael Oliveira, diretor, diretor de fotografia e colorista com mais de 20 anos de experiência, ex-professor de color grading da EBAC e criador da FLMMKR.',
+  },
+];
 
 export type FreeChapter = {
   /** Início em segundos. */

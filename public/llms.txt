@@ -2,6 +2,14 @@
 
 > FLMMKR é a plataforma educacional de audiovisual fundada por Michael Oliveira, diretor, diretor de fotografia e colorista com mais de 20 anos de experiência e ex-professor de Color Grading da EBAC (Escola Britânica de Artes Criativas e Tecnologia).
 
+## Conteúdos gratuitos (color grading e direção de fotografia)
+- **URL Canônica**: https://flmmkr.site/conteudos
+- **O que é**: página com todos os conteúdos gratuitos de Michael Oliveira, sem cadastro: aulas e tutoriais em vídeo do canal @mikeflmmkr no YouTube e carrosséis com o passo a passo das técnicas. Todo vídeo público novo do canal entra na página automaticamente.
+- **Assuntos**: color grading e correção de cor no DaVinci Resolve (tom de pele, shot matching, balanço de branco, gerenciamento de cores, conversão de LOG para Rec709, Dehancer Pro) e direção de fotografia (luz, cor, câmeras e planejamento técnico).
+- **Seções**: Novos no canal, Carrosséis, Color Grading, Direção de Fotografia, Mais vídeos e Do arquivo. As seções Color Grading e Direção de Fotografia seguem as playlists de mesmo nome do canal.
+- **Público**: editores de vídeo, videomakers, cinegrafistas e estudantes de audiovisual, iniciantes e intermediários.
+- **Formato**: vídeos com capítulos, legendas e escolha de resolução, assistidos na própria página; carrosséis em tela cheia.
+
 ## Treinamento em Destaque
 
 ### Color Master® | Produto

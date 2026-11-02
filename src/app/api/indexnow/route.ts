@@ -36,6 +36,7 @@ export async function GET(req: NextRequest) {
   const urlList = [
     `${baseUrl}/`,
     `${baseUrl}/cursos`,
+    `${baseUrl}/conteudos`,
     `${baseUrl}/links`,
     ...PRODUCTS.map(p => `${baseUrl}${p.url}`),
     ...(LESSON_SEO_PUBLISHED

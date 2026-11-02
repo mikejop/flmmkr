@@ -58,6 +58,18 @@ export function parseChapters(description: string): FreeChapter[] {
   return list.length >= 3 ? [{ ...list[0], start: 0 }, ...list.slice(1)] : [];
 }
 
+/** Começo da descrição do vídeo, sem links, hashtags e linhas de capítulo (até ~300 caracteres, cortando numa palavra). */
+function descriptionExcerpt(description: string): string {
+  const text = description
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !/https?:\/\//.test(l) && !/^#/.test(l) && !/^\(?\d{1,2}:\d{2}/.test(l))
+    .join(' ')
+    .replace(/\s+/g, ' ');
+  if (text.length <= 300) return text;
+  return `${text.slice(0, 300).replace(/\s+\S*$/, '')}…`;
+}
+
 /** Shorts ficam de fora: o endereço /shorts/ID só abre (200) quando o vídeo é um Short; os outros redirecionam. */
 async function isShort(id: string, revalidate: number): Promise<boolean> {
   try {
@@ -133,6 +145,7 @@ export async function getChannelVideos(revalidate: number): Promise<ChannelVideo
         title: v.snippet.title,
         publishedAt: v.snippet.publishedAt,
         durationSeconds: seconds,
+        description: descriptionExcerpt(v.snippet.description) || undefined,
       })),
       chapters,
       sections,

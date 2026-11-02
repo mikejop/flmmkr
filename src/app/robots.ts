@@ -16,7 +16,8 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/api/',
           '/cmpmembers',
-          '/conteudo',
+          // `$` = só o endereço exato. Sem ele, a regra também bloqueava /conteudos (robots.txt compara pelo começo).
+          '/conteudo$',
           '/primeiro-acesso',
           '/definir-senha',
           '/_next/',
@@ -29,7 +30,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/api/',
           '/cmpmembers',
-          '/conteudo',
+          '/conteudo$',
           '/primeiro-acesso',
           '/definir-senha',
           '/_next/',
@@ -48,6 +49,8 @@ export default function robots(): MetadataRoute.Robots {
           'Claude-User',     // Ações de usuário no Claude
           'PerplexityBot',   // Perplexity AI Search Crawler
           'Perplexity-User', // Requisições em tempo real do usuário no Perplexity
+          'DuckAssistBot',   // Respostas com IA do DuckDuckGo
+          'MistralAI-User',  // Le Chat (Mistral) buscando páginas para responder
         ],
         allow: '/',
       },
@@ -61,6 +64,8 @@ export default function robots(): MetadataRoute.Robots {
           'Bytespider',      // ByteDance
           'Applebot-Extended', // Apple: uso do conteúdo para treinar modelos (o Applebot de busca segue liberado)
         ],
+        // Exceção: os conteúdos gratuitos e o llms.txt podem ser lidos por todas as IAs, para virarem referência nelas.
+        allow: ['/conteudos', '/llms.txt'],
         disallow: '/',
       },
     ],

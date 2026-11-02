@@ -8,7 +8,9 @@ import {
   BANNER_SLIDE_MS,
   FREE_BANNER_SLIDES,
   type BannerSlide,
+  FREE_ABOUT,
   FREE_CAROUSELS,
+  FREE_FAQ,
   FREE_VIDEO_CHAPTERS,
   YT_THUMB,
   sortedVideos,
@@ -462,6 +464,27 @@ export function FreeContentPage({
               )}
             </section>
           )}
+
+          {/* Sobre e perguntas frequentes: texto que buscadores e IAs leem para entender e citar a página (SEO, AEO e GEO).
+              As respostas ficam no HTML mesmo fechadas (<details>). */}
+          <section aria-labelledby="sobre-conteudos" className="mt-16 border-t border-white/10 px-4 pt-10 sm:mt-20 sm:px-8 lg:px-12">
+            <h2 id="sobre-conteudos" className="text-lg font-semibold tracking-tight text-white sm:text-xl">
+              Sobre os conteúdos gratuitos
+            </h2>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-white/60 sm:text-base">{FREE_ABOUT}</p>
+            <h2 className="mt-10 text-lg font-semibold tracking-tight text-white sm:text-xl">Perguntas frequentes</h2>
+            <div className="mt-3 max-w-3xl divide-y divide-white/10 border-y border-white/10">
+              {FREE_FAQ.map((item) => (
+                <details key={item.question} className="group py-1">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3 text-sm font-medium text-white/85 transition hover:text-white sm:text-base [&::-webkit-details-marker]:hidden">
+                    <h3>{item.question}</h3>
+                    <ChevronDown className="h-4 w-4 shrink-0 text-white/40 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <p className="pb-4 pr-8 text-sm leading-relaxed text-white/60">{item.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
         </div>
       </main>
 

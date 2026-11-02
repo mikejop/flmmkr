@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { FreeContentPage } from '@/components/gratis/FreeContentPage';
 import { SITE_CONFIG } from '@/config/siteConfig';
-import { FREE_CAROUSELS, FREE_VIDEOS, YT_THUMB, sortedVideos } from '@/config/freeContent';
+import { FREE_CAROUSELS, FREE_VIDEOS, FREE_VIDEO_CHAPTERS, YT_THUMB, sortedVideos } from '@/config/freeContent';
 import { getChannelVideos } from '@/lib/youtubeChannel';
 
 const PAGE_URL = `${SITE_CONFIG.seo.url}/conteudos`;
@@ -56,17 +56,38 @@ const isoDuration = (s: number) => `PT${Math.floor(s / 3600) ? `${Math.floor(s /
 export default async function ConteudosPage() {
   const channel = await getChannelVideos(revalidate);
   const videos = sortedVideos(channel?.videos.length ? channel.videos : FREE_VIDEOS);
-  const author = { '@type': 'Person', name: SITE_CONFIG.author.name, url: SITE_CONFIG.seo.url };
+  const chapters = { ...channel?.chapters, ...FREE_VIDEO_CHAPTERS };
+  // Autor com os perfis oficiais (sameAs): ajuda buscadores e IAs a ligar a página à pessoa certa.
+  const author = {
+    '@type': 'Person',
+    '@id': `${SITE_CONFIG.seo.url}/#michael-oliveira`,
+    name: SITE_CONFIG.author.name,
+    jobTitle: 'Diretor, diretor de fotografia e colorista',
+    url: SITE_CONFIG.seo.url,
+    sameAs: SITE_CONFIG.social.map((s) => s.url),
+  };
 
-  // Dados estruturados: página de coleção com a lista dos vídeos (VideoObject) e dos carrosséis.
+  // Dados estruturados: página de coleção com a lista dos vídeos (VideoObject) e dos carrosséis, e o caminho (breadcrumb).
+  // Não há FAQPage aqui: o layout do site já publica um em todas as páginas, e dois na mesma página dão erro no Search Console.
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
+    '@id': `${PAGE_URL}#pagina`,
     name: TITLE,
     description: DESCRIPTION,
     url: PAGE_URL,
     inLanguage: 'pt-BR',
     isAccessibleForFree: true,
+    isPartOf: { '@type': 'WebSite', name: SITE_CONFIG.name, url: SITE_CONFIG.seo.url },
+    primaryImageOfPage: { '@type': 'ImageObject', url: `${PAGE_URL}/opengraph-image.jpg`, width: 1200, height: 630 },
+    ...(videos[0] && { dateModified: videos[0].publishedAt }),
+    breadcrumb: {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Início', item: SITE_CONFIG.seo.url },
+        { '@type': 'ListItem', position: 2, name: 'Conteúdos gratuitos', item: PAGE_URL },
+      ],
+    },
     author,
     publisher: { '@type': 'Organization', name: 'FLMMKR', url: SITE_CONFIG.seo.url },
     about: ['Color grading', 'Direção de fotografia', 'DaVinci Resolve'].map((name) => ({ '@type': 'Thing', name })),
@@ -85,7 +106,7 @@ export default async function ConteudosPage() {
           item: {
             '@type': 'VideoObject',
             name: v.title,
-            description: v.title,
+            description: v.description || v.title,
             thumbnailUrl: YT_THUMB(v.id),
             uploadDate: v.publishedAt,
             duration: isoDuration(v.durationSeconds),
@@ -94,6 +115,16 @@ export default async function ConteudosPage() {
             inLanguage: 'pt-BR',
             isAccessibleForFree: true,
             author,
+            // Capítulos como "momentos-chave": o Google pode levar direto ao trecho certo do vídeo.
+            ...(chapters[v.id]?.length && {
+              hasPart: chapters[v.id].map((c, ci, all) => ({
+                '@type': 'Clip',
+                name: c.title,
+                startOffset: c.start,
+                endOffset: ci + 1 < all.length ? all[ci + 1].start : v.durationSeconds,
+                url: `https://www.youtube.com/watch?v=${v.id}&t=${c.start}s`,
+              })),
+            }),
           },
         })),
         ...FREE_CAROUSELS.map((c, i) => ({
