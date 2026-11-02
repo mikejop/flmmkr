@@ -54,7 +54,7 @@ export function SiteHeader({
             FAQ
           </a>
           {/* Página de conteúdos gratuitos: em destaque, como botão. */}
-          <a href="/conteudos" className="ml-1 px-3 py-1 rounded-full border border-white/15 bg-white/[0.06] text-white/90 hover:text-white hover:bg-white/15 transition-all">
+          <a href="/conteudos" className="ml-1 whitespace-nowrap px-3 py-1 rounded-full border border-white/15 bg-white/[0.06] text-white/90 hover:text-white hover:bg-white/15 transition-all">
             Conteúdos grátis
           </a>
         </nav>

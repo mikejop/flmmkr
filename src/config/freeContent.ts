@@ -1,22 +1,45 @@
 /** Conteúdo da página /conteudos: vídeos do YouTube e carrosséis gratuitos. */
 
-/**
- * BANNER DO TOPO: troque `null` pelo caminho da imagem (ex.: '/gratis/banner.webp', arquivo em /public/gratis).
- * Sem imagem, a página mostra um placeholder escuro com o logo.
- * Tamanho sugerido: 2400x1000 (desktop) e, opcionalmente, uma versão vertical 1080x1350 para celular em `mobileImage`.
- */
-export const FREE_BANNER: {
+import { getMediaUrl } from '@/lib/storage';
+
+export type BannerSlide = {
+  id: string;
+  /** Imagem do slide. `null` = mosaico com as thumbnails dos vídeos. Tamanho ideal: 2400x1000; vertical 1080x1350 em `mobileImage`. */
   image: string | null;
   mobileImage?: string | null;
+  /** `cover` preenche o banner (corta as bordas); `contain` mostra a imagem inteira à direita, sobre uma cópia desfocada. */
+  fit?: 'cover' | 'contain';
   title: string;
   subtitle: string;
-} = {
-  image: null,
-  mobileImage: null,
-  title: 'Conteúdos gratuitos',
-  subtitle:
-    'Aulas, tutoriais e carrosséis gratuitos de color grading e direção de fotografia para editores, videomakers, cinegrafistas e estudantes de audiovisual.',
+  /** Botão do slide. Sem `cta`, o botão é "Assistir o mais recente" (abre o vídeo mais novo no player). */
+  cta?: { label: string; href: string };
 };
+
+/** Cada slide do banner fica 5 segundos na tela (ver BANNER_SLIDE_MS). */
+export const BANNER_SLIDE_MS = 5000;
+
+/**
+ * BANNER DO TOPO: slider. Para trocar ou acrescentar slides, edite esta lista (a ordem é a da tela).
+ * O primeiro slide é o título da página (vira o <h1>).
+ */
+export const FREE_BANNER_SLIDES: BannerSlide[] = [
+  {
+    id: 'conteudos',
+    image: null,
+    title: 'Conteúdos gratuitos',
+    subtitle:
+      'Aulas, tutoriais e carrosséis gratuitos de color grading e direção de fotografia para editores, videomakers, cinegrafistas e estudantes de audiovisual.',
+  },
+  // TESTE: Open Graph do Color Master Produto (720x630, por isso `contain`).
+  {
+    id: 'color-master-produto',
+    image: getMediaUrl('assets/produtos/color-grade-produto/opengraph.jpg'),
+    fit: 'contain',
+    title: 'Color Master Produtos',
+    subtitle: 'Masterclass de color grading para vídeos de produtos.',
+    cta: { label: 'Conhecer a masterclass', href: '/colormasterproduto' },
+  },
+];
 
 export type FreeVideo = {
   /** ID do vídeo no YouTube (o que vem depois de youtu.be/). */

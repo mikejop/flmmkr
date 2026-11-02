@@ -4,7 +4,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, Play, X, Images } from 'lucide-react';
 import { YouTubeIcon } from '@/components/SocialIcons';
 import {
-  FREE_BANNER,
+  BANNER_SLIDE_MS,
+  FREE_BANNER_SLIDES,
+  type BannerSlide,
   FREE_CAROUSELS,
   FREE_VIDEO_CHAPTERS,
   YT_THUMB,
@@ -166,45 +168,139 @@ function CarouselRow({ carousels, onOpen }: { carousels: FreeCarousel[]; onOpen:
   );
 }
 
-/** Banner do topo. A imagem vem de FREE_BANNER em src/config/freeContent.ts; sem ela, mostra o mosaico de placeholder. */
-function Banner({ videos, onPlay }: { videos: FreeVideo[]; onPlay: () => void }) {
+/** Fundo de um slide: imagem (cover ou contain) ou, sem imagem, o mosaico com as thumbnails dos vídeos. */
+function SlideBackground({ slide, videos }: { slide: BannerSlide; videos: FreeVideo[] }) {
+  if (!slide.image) {
+    return (
+      <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+        <div className="absolute -left-[10%] -top-[30%] grid w-[130%] -rotate-[8deg] grid-cols-3 gap-3 opacity-55 sm:grid-cols-4 lg:-top-[45%] lg:grid-cols-5">
+          {[...videos, ...videos, ...videos, ...videos].slice(0, 25).map((v, i) => (
+            <div key={i} className="aspect-video overflow-hidden rounded-2xl border border-white/10 bg-[#16161a] shadow-2xl">
+              <YouTubeThumb id={v.id} className="h-full w-full object-cover" />
+            </div>
+          ))}
+        </div>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_10%,rgba(0,113,227,0.25),transparent_55%)]" />
+      </div>
+    );
+  }
+  if (slide.fit === 'contain') {
+    return (
+      <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={slide.image} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl" />
+      </div>
+    );
+  }
   return (
-    <div className="relative h-[78svh] min-h-[460px] max-h-[880px] overflow-hidden landscape:max-lg:h-[100svh] landscape:max-lg:min-h-[320px]">
-      {FREE_BANNER.image ? (
-        <picture>
-          {FREE_BANNER.mobileImage && <source media="(max-width: 640px) and (orientation: portrait)" srcSet={FREE_BANNER.mobileImage} />}
-          { }
-          <img src={FREE_BANNER.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        </picture>
-      ) : (
-        // PLACEHOLDER: mosaico inclinado com as thumbnails dos vídeos (some quando FREE_BANNER.image for definido).
-        <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
-          <div className="absolute -left-[10%] -top-[30%] grid w-[130%] -rotate-[8deg] grid-cols-3 gap-3 opacity-55 sm:grid-cols-4 lg:-top-[45%] lg:grid-cols-5">
-            {[...videos, ...videos, ...videos, ...videos].slice(0, 25).map((v, i) => (
-              <div key={i} className="aspect-video overflow-hidden rounded-2xl border border-white/10 bg-[#16161a] shadow-2xl">
-                <YouTubeThumb id={v.id} className="h-full w-full object-cover" />
+    <picture>
+      {slide.mobileImage && <source media="(max-width: 640px) and (orientation: portrait)" srcSet={slide.mobileImage} />}
+      { }
+      <img src={slide.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+    </picture>
+  );
+}
+
+/** Banner do topo: slider com os slides de FREE_BANNER_SLIDES (src/config/freeContent.ts), 5 segundos cada. */
+function Banner({ videos, onPlay }: { videos: FreeVideo[]; onPlay: () => void }) {
+  const slides = FREE_BANNER_SLIDES;
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  // Passa para o próximo a cada 5 s. Trocar de slide pelos pontinhos reinicia a contagem (o efeito depende de `active`).
+  useEffect(() => {
+    if (slides.length < 2 || paused) return;
+    const id = setTimeout(() => setActive((a) => (a + 1) % slides.length), BANNER_SLIDE_MS);
+    return () => clearTimeout(id);
+  }, [active, paused, slides.length]);
+
+  return (
+    <div
+      className="relative h-[78svh] min-h-[460px] max-h-[880px] overflow-hidden landscape:max-lg:h-[100svh] landscape:max-lg:min-h-[320px]"
+      aria-roledescription="carrossel"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      {slides.map((slide, i) => {
+        const Title = i === 0 ? 'h1' : 'h2';
+        return (
+          <div
+            key={slide.id}
+            aria-roledescription="slide"
+            aria-label={`${i + 1} de ${slides.length}`}
+            aria-hidden={i !== active}
+            inert={i !== active}
+            className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${i === active ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+          >
+            <SlideBackground slide={slide} videos={videos} />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0c0d10] via-[#0c0d10]/70 to-[#0c0d10]/10" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0c0d10]/90 via-[#0c0d10]/30 to-transparent" />
+            {/* Imagem inteira (`contain`) por cima dos degradês: fica à direita no desktop e no alto no celular, longe do texto. */}
+            {slide.image && slide.fit === 'contain' && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={slide.image}
+                alt=""
+                className="absolute inset-x-0 top-[4%] mx-auto h-[52%] w-auto max-w-[92%] rounded-2xl object-contain shadow-2xl sm:h-[60%] landscape:inset-y-0 landscape:left-auto landscape:right-[4%] landscape:mx-0 landscape:my-auto landscape:h-[72%] landscape:max-w-[42%] lg:inset-y-0 lg:left-auto lg:right-[6%] lg:my-auto lg:h-[78%] lg:max-w-[48%]"
+              />
+            )}
+
+            <div className="absolute inset-x-0 bottom-0 pb-14 sm:pb-16">
+              <div className="mx-auto max-w-[1280px] px-4 sm:px-8 lg:px-12">
+                <Title className="max-w-xl text-3xl landscape:max-lg:max-w-[52%] font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">{slide.title}</Title>
+                <p className="mt-3 max-w-md text-sm leading-relaxed text-white/65 sm:text-base landscape:max-lg:max-w-[52%]">{slide.subtitle}</p>
+                {slide.cta ? (
+                  <a
+                    href={slide.cta.href}
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#0071e3]/25 transition hover:bg-[#0077ed] active:scale-[0.98]"
+                  >
+                    {slide.cta.label} <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onPlay}
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#0071e3]/25 transition hover:bg-[#0077ed] active:scale-[0.98]"
+                  >
+                    <Play className="h-4 w-4 fill-current" aria-hidden="true" /> Assistir o mais recente
+                  </button>
+                )}
               </div>
+            </div>
+          </div>
+        );
+      })}
+
+      {/* Pontinhos: mostram o slide atual e o tempo dele (a barra enche em 5 s) */}
+      {slides.length > 1 && (
+        <div className="absolute inset-x-0 bottom-5 sm:bottom-6">
+          <div className="mx-auto flex max-w-[1280px] gap-2 px-4 sm:px-8 lg:px-12">
+            {slides.map((slide, i) => (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={() => setActive(i)}
+                aria-label={`Ir para o slide ${i + 1}: ${slide.title}`}
+                aria-current={i === active}
+                className="relative h-1.5 w-8 overflow-hidden rounded-full bg-white/25 transition hover:bg-white/40"
+              >
+                {i === active && (
+                  <span
+                    key={`${active}-${paused}`}
+                    className="absolute inset-y-0 left-0 rounded-full bg-white"
+                    style={{
+                      animation: paused ? undefined : `bannerProgress ${BANNER_SLIDE_MS}ms linear forwards`,
+                      width: paused ? '100%' : undefined,
+                    }}
+                  />
+                )}
+              </button>
             ))}
           </div>
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_10%,rgba(0,113,227,0.25),transparent_55%)]" />
         </div>
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0c0d10] via-[#0c0d10]/70 to-[#0c0d10]/10" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0c0d10]/90 via-[#0c0d10]/30 to-transparent" />
-
-      <div className="absolute inset-x-0 bottom-0 pb-10 sm:pb-14">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-8 lg:px-12">
-          <h1 className="max-w-xl text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">{FREE_BANNER.title}</h1>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-white/65 sm:text-base">{FREE_BANNER.subtitle}</p>
-          <button
-            type="button"
-            onClick={onPlay}
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0071e3] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[#0071e3]/25 transition hover:bg-[#0077ed] active:scale-[0.98]"
-          >
-            <Play className="h-4 w-4 fill-current" aria-hidden="true" /> Assistir o mais recente
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
