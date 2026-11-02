@@ -209,7 +209,14 @@ function SlideBackground({ slide, videos }: { slide: BannerSlide; videos: FreeVi
     <picture>
       {slide.mobileImage && <source media="(max-width: 640px) and (orientation: portrait)" srcSet={slide.mobileImage} />}
       { }
-      <img src={slide.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      {/* Com arte de celular (quadrada), no celular em pé ela fica inteira no topo e o texto vai no espaço escuro abaixo. */}
+      <img
+        src={slide.image}
+        alt=""
+        className={`absolute inset-0 h-full w-full object-cover ${
+          slide.mobileImage ? 'max-sm:portrait:bottom-auto max-sm:portrait:h-auto max-sm:portrait:aspect-square max-sm:portrait:[mask-image:linear-gradient(to_bottom,black_70%,transparent)]' : ''
+        }`}
+      />
     </picture>
   );
 }

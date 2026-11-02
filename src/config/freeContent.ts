@@ -26,10 +26,11 @@ export const FREE_BANNER_SLIDES: BannerSlide[] = [
     subtitle:
       'Aulas, tutoriais e carrosséis gratuitos de color grading e direção de fotografia para editores, videomakers, cinegrafistas e estudantes de audiovisual.',
   },
-  // Black November do Color Master Produtos (1920x1080, em /public/conteudos/banners).
+  // Black November do Color Master Produtos (1920x1080 e, no celular, 1080x1080; em /public/conteudos/banners).
   {
     id: 'black-november-color-master',
     image: '/conteudos/banners/black-november-color-master.webp',
+    mobileImage: '/conteudos/banners/black-november-color-master-mobile.webp',
     title: 'Black November: Color Master com 50% off',
     subtitle: 'Masterclass de color grading para vídeos de produtos com metade do preço.',
     cta: { label: 'Aproveitar a Black November', href: '/colormasterproduto' },

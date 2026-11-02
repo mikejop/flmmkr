@@ -135,6 +135,8 @@ export function YouTubePlayer({ videoId, title, chapters = [] }: { videoId: stri
   const [duration, setDuration] = useState(0);
   const [loaded, setLoaded] = useState(0);
   const [muted, setMuted] = useState(false);
+  // Autoplay com som bloqueado (Safari, celular): o vídeo começa sem som e aparece o botão "Ativar som".
+  const [autoMuted, setAutoMuted] = useState(false);
   const [rate, setRate] = useState(1);
   const [rates, setRates] = useState<number[]>([1]);
   const [quality, setQuality] = useState('');
@@ -202,6 +204,15 @@ export function YouTubePlayer({ videoId, title, chapters = [] }: { videoId: stri
             setDuration(e.target.getDuration());
             setRates(e.target.getAvailablePlaybackRates());
             setMuted(e.target.isMuted());
+            // Sem isso o vídeo fica parado com o botão e os controles do YouTube à mostra.
+            setTimeout(() => {
+              const p = e.target;
+              if (cancelled || p.getPlayerState() === STATE.PLAYING || p.getPlayerState() === STATE.BUFFERING) return;
+              p.mute();
+              p.playVideo();
+              setMuted(true);
+              setAutoMuted(true);
+            }, 1200);
           },
           onStateChange: (e: YTEvent) => {
             setState(e.data);
@@ -296,6 +307,7 @@ export function YouTubePlayer({ videoId, title, chapters = [] }: { videoId: stri
     if (p.isMuted()) p.unMute();
     else p.mute();
     setMuted(!muted);
+    setAutoMuted(false);
   };
 
   const changeRate = (r: number) => {
@@ -505,6 +517,16 @@ export function YouTubePlayer({ videoId, title, chapters = [] }: { videoId: stri
 
       {/* Superfície de toque/clique: só depois do primeiro play (antes, o toque vai para o iframe) */}
       {started && <div className="absolute inset-0" onPointerUp={onSurfacePointerUp} />}
+
+      {autoMuted && muted && started && !ended && (
+        <button
+          type="button"
+          onClick={toggleMute}
+          className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/70 px-4 py-2 text-xs font-semibold text-white backdrop-blur transition hover:bg-black/85 sm:left-5 sm:top-5 sm:text-sm"
+        >
+          <VolumeX className="h-4 w-4" aria-hidden="true" /> Ativar som
+        </button>
+      )}
 
       {/* Fim do vídeo: cobre as sugestões do YouTube */}
       {ended && (
