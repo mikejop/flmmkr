@@ -1,4 +1,4 @@
-Oi, pessoal da {{{COMPANY_NAME|empresa}}}, tudo bem?
+Oi, pessoal da {{{contact.company_name|empresa}}}, tudo bem?
 
 Como diretor de fotografia e colorista há mais de 20 anos, sei o quanto o mercado ficou mais exigente, com orçamentos menores, prazos mais curtos e a expectativa de uma finalização impecável, e tudo isso pesa em cada projeto.
 
@@ -24,4 +24,4 @@ Um abraço,
 Michael Oliveira
 Diretor de fotografia e colorista · FLMMKR
 
-Você recebeu este e-mail porque o contato da sua empresa consta na lista da FLMMKR. Para não receber mais, cancele a inscrição aqui {{{RESEND_UNSUBSCRIBE_URL}}}
+Você recebeu este e-mail porque este contato foi encontrado no próprio site da sua empresa. Para não receber mais, cancele a inscrição aqui {{{RESEND_UNSUBSCRIBE_URL}}}
