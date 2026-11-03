@@ -10,14 +10,14 @@ const afterDays = (days: number) => START + days * DAY_MS;
 
 // Livres: tudo até Primárias. O resto entra em sequência (definido em 31/10/2026).
 const LESSON_RELEASE_AT: Record<string, number> = {
-  'mod2-2': new Date('2026-11-02T20:00:00-03:00').getTime(), // Shot Matching: 02/11 20h (adiado das 12h30)
-  'mod2-3': afterDays(1), // Secundárias: +24h
-  'mod3-1': afterDays(2), // Criando Look sem Plugins: +48h
-  'mod3-2': afterDays(3), // Film Look Creator: +72h
-  'mod3-3': afterDays(4), // Dehancer Pro: +96h
-  'mod4-1': afterDays(5), // Bônus 1: +120h
-  'mod4-2': afterDays(6), // Bônus 2: +144h
-  'mod4-3': afterDays(7), // Bônus 3: +168h
+  'mod2-2': new Date('2026-11-03T12:00:00-03:00').getTime(), // Shot Matching: 03/11 12h (travada de novo; antes 02/11 20h)
+  'mod2-3': afterDays(2), // Secundárias: +48h (+24h em 02/11)
+  'mod3-1': afterDays(3), // Criando Look sem Plugins: +72h (+24h em 02/11)
+  'mod3-2': afterDays(4), // Film Look Creator: +96h (+24h em 02/11)
+  'mod3-3': afterDays(5), // Dehancer Pro: +120h (+24h em 02/11)
+  'mod4-1': afterDays(6), // Bônus 1: +144h (+24h em 02/11)
+  'mod4-2': afterDays(7), // Bônus 2: +168h (+24h em 02/11)
+  'mod4-3': afterDays(8), // Bônus 3: +192h (+24h em 02/11)
 };
 
 /** Momento da liberação (ms desde 1970), ou null se a aula já nasce liberada. */
