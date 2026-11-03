@@ -1,15 +1,15 @@
 Oi, pessoal da {{{COMPANY_NAME|empresa}}}, tudo bem?
 
-Quando cada editor corrige a cor de um jeito, o mesmo cliente recebe vídeos com looks diferentes, e câmera nova não muda isso.
+Subir a qualidade do que vocês entregam aos clientes não precisa passar por equipamento novo.
 
-Padronize a cor da equipe, sem comprar equipamento.
+Mais qualidade na entrega, sem comprar equipamento.
 
-O Color Master® | Produtos é um Masterclass de Color Grading no DaVinci Resolve para quem faz comercial e vídeo de produto. O professor é o Michael Oliveira, colorista com mais de 20 anos de mercado e ex-professor de Color Grading da EBAC.
+O Color Master® | Produtos é um Masterclass de Color Grading no DaVinci Resolve para quem faz comercial e vídeo de produto, e ensina a equipe a extrair mais da imagem que já captura. O professor é o Michael Oliveira, colorista com mais de 20 anos de mercado e ex-professor de Color Grading da EBAC.
 
 O que muda para a equipe:
-- Todos os editores e coloristas seguem o mesmo método de correção, matching e look.
-- Câmeras de entrada, até celular, ganham acabamento profissional. O ganho vem da cor, sem gear novo.
-- Menos refação: o fluxo vai do material bruto ao look final dentro do DaVinci Resolve.
+- A imagem que vocês já captam ganha acabamento profissional, de câmera de entrada a celular.
+- Produtos e pessoas ficam mais valorizados na tela, com cor precisa e consistente entre planos e câmeras.
+- O fluxo de trabalho vai do material bruto ao look final dentro do DaVinci Resolve.
 - A equipe treina em um comercial real de cliente, todos nas mesmas imagens (footages incluídos).
 - Acesso por 1 ano, para rever as aulas quando precisar.
 
