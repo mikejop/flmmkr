@@ -1,16 +1,17 @@
 Oi, pessoal da {{{COMPANY_NAME|empresa}}}, tudo bem?
 
-Manter a mesma qualidade visual em todo comercial que sai da produtora é um desafio que cresce junto com o volume de projetos. Quando cada finalizador resolve a cor do seu jeito, o look muda de um projeto para outro.
+Como diretor de fotografia e colorista há mais de 20 anos, sei o quanto é difícil manter a mesma qualidade visual em todo comercial que sai da produtora. Quando cada finalizador resolve a cor do seu jeito, o look muda de um projeto para outro.
 
-O cliente percebe a diferença entre entregas, o retrabalho aparece na revisão e o padrão da produtora passa a depender de quem fez a cor naquele dia.
+O cliente percebe a diferença entre entregas, o retrabalho aparece na revisão e o padrão da produtora passa a depender de quem fez a cor naquele dia. Sem um processo claro, a produtora fica refém de um único profissional, e a equipe de pós-produção não ganha a autonomia que precisa.
 
-O Color Master® | Commercial é uma capacitação profissional em color grading para a produção audiovisual comercial, feita no DaVinci Resolve. Ela desenvolve dentro da equipe a capacidade de entregar cor precisa e consistente, com o equipamento que vocês já têm.
+Um processo bem estruturado, com a equipe alinhada ao mesmo critério de cor, é o que mantém a qualidade da entrega em qualquer projeto. É para isso que existe o Color Master® | Commercial, uma capacitação profissional em color grading para a produção audiovisual comercial, feita no DaVinci Resolve. Ele prepara cada colaborador para entregar sempre a qualidade que a produtora deseja, com o equipamento que vocês já têm.
 
-Quem ministra sou eu, Michael Oliveira (https://michaeloliveira.work), diretor de fotografia, colorista e ex-professor de Color Grading da EBAC, com mais de 20 anos de audiovisual.
+Quem ministra sou eu, Michael Oliveira (https://michaeloliveira.work), ex-professor de Color Grading da EBAC, e levei para as aulas o que vivi nesses mais de 20 anos de audiovisual.
 
-O que a equipe passa a ter
-- Um critério único de cor. Todos seguem o mesmo fluxo, do material bruto ao look final no DaVinci Resolve.
-- Consistência entre planos, câmeras e projetos. Produtos e pessoas valorizados na tela, sem distorcer suas características.
+O que o Masterclass entrega para a equipe
+- Um processo estruturado. Todos seguem o mesmo fluxo, do material bruto ao look final no DaVinci Resolve.
+- Equipe alinhada ao mesmo critério. Cor consistente entre planos, câmeras e projetos, com produtos e pessoas valorizados na tela.
+- Autonomia para quem faz a pós-produção. Cada colaborador aprende a conduzir a cor do começo ao fim, sem depender de uma única pessoa para manter a qualidade.
 - Prática em projeto real. A equipe trabalha em um comercial de cliente, com as mesmas imagens, câmeras e situações do original.
 - Material para o dia a dia. Footages em LOG, arquivos de projeto e mídias originais de comerciais reais, mais os plugins da FLMMKR.
 - Acesso por 1 ano. Cada pessoa assiste no seu ritmo e revê as aulas quando precisar.
