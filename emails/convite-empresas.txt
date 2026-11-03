@@ -1,15 +1,16 @@
 Oi, pessoal da {{{COMPANY_NAME|empresa}}}, tudo bem?
 
-Toda produtora tem o padrão de imagem que quer ver em cada entrega. Quando a equipe inteira trabalha a cor com o mesmo critério, esse padrão aparece em todo projeto.
+Quero apresentar o Color Master® | Commercial, um Masterclass de Color Grading no DaVinci Resolve para equipes que fazem comercial e vídeo de produto.
 
-O Color Master® | Commercial é um Masterclass de Color Grading no DaVinci Resolve para quem faz comercial e vídeo de produto, e alinha a equipe ao padrão de qualidade que a produtora quer, com a câmera e o equipamento que vocês já têm. Quem ministra sou eu, Michael Oliveira (https://michaeloliveira.work), diretor de fotografia, colorista e ex-professor de Color Grading da EBAC, com mais de 20 anos de audiovisual.
+Quem ministra sou eu, Michael Oliveira (https://michaeloliveira.work), diretor de fotografia, colorista e ex-professor de Color Grading da EBAC, com mais de 20 anos de audiovisual.
 
-Para a equipe, isso significa o seguinte.
-- Todos passam a ler e ajustar a cor com o mesmo critério, e o look que a produtora quer chega igual em cada projeto.
-- Produtos e pessoas ficam valorizados na tela, com cor precisa e consistente entre planos e câmeras.
-- O fluxo de trabalho vai do material bruto ao look final dentro do DaVinci Resolve, o mesmo caminho para todo mundo.
-- A equipe treina em um comercial real de cliente, todos nas mesmas imagens (footages incluídos).
-- Acesso por 1 ano, para rever as aulas quando precisar.
+Vantagens para a equipe
+- Cor mais precisa e consistente. Imagens que valorizam o produto sem distorcer suas características, com continuidade entre planos e câmeras.
+- Um único método para todos. A equipe segue o mesmo fluxo de trabalho, do material bruto ao look final no DaVinci Resolve.
+- Sem equipamento novo. O ganho vem do conhecimento aplicado às câmeras e ao equipamento que vocês já usam.
+- Treino em projeto real. A equipe trabalha em um comercial de cliente, com as mesmas imagens, câmeras e situações do original.
+- Material para usar no dia a dia. Footages em LOG, arquivos de projeto e mídias originais de comerciais reais, mais os plugins da FLMMKR.
+- Acesso por 1 ano. Cada pessoa assiste no seu ritmo e revê as aulas quando precisar.
 
 Se fizer sentido para vocês, o conteúdo completo está na página do Masterclass https://flmmkr.site/colormasterproduto?utm_source=email&utm_campaign=convite-empresas
 
