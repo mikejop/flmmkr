@@ -3,21 +3,21 @@
  * Aula que não aparece aqui está liberada desde o começo.
  */
 
-/** Início da contagem: Shot Matching libera segunda, 02/11/2026, às 12h30 (horário de Brasília). Cada aula seguinte libera 24h após a anterior. */
-const START = new Date('2026-11-02T12:30:00-03:00').getTime();
+/** Início da contagem: Shot Matching libera quinta, 05/11/2026, às 12h30 (horário de Brasília). Cada aula seguinte libera 24h após a anterior. */
+const START = new Date('2026-11-05T12:30:00-03:00').getTime();
 const DAY_MS = 24 * 60 * 60 * 1000;
 const afterDays = (days: number) => START + days * DAY_MS;
 
-// Livres: tudo até Primárias. O resto entra em sequência (definido em 31/10/2026).
+// Livres: tudo até Primárias. O resto entra em sequência, uma por dia (redefinido em 04/11/2026).
 const LESSON_RELEASE_AT: Record<string, number> = {
-  'mod2-2': new Date('2026-11-03T12:00:00-03:00').getTime(), // Shot Matching: 03/11 12h (travada de novo; antes 02/11 20h)
-  'mod2-3': afterDays(2), // Secundárias: +48h (+24h em 02/11)
-  'mod3-1': afterDays(3), // Criando Look sem Plugins: +72h (+24h em 02/11)
-  'mod3-2': afterDays(4), // Film Look Creator: +96h (+24h em 02/11)
-  'mod3-3': afterDays(5), // Dehancer Pro: +120h (+24h em 02/11)
-  'mod4-1': afterDays(6), // Bônus 1: +144h (+24h em 02/11)
-  'mod4-2': afterDays(7), // Bônus 2: +168h (+24h em 02/11)
-  'mod4-3': afterDays(8), // Bônus 3: +192h (+24h em 02/11)
+  'mod2-2': START, // Shot Matching: 05/11 12h30
+  'mod2-3': afterDays(1), // Secundárias: 06/11 12h30
+  'mod3-1': afterDays(2), // Criando Look sem Plugins: 07/11 12h30
+  'mod3-2': afterDays(3), // Film Look Creator: 08/11 12h30
+  'mod3-3': afterDays(4), // Dehancer Pro: 09/11 12h30
+  'mod4-1': afterDays(5), // Bônus 1: 10/11 12h30
+  'mod4-2': afterDays(6), // Bônus 2: 11/11 12h30
+  'mod4-3': afterDays(7), // Bônus 3: 12/11 12h30
 };
 
 /** Momento da liberação (ms desde 1970), ou null se a aula já nasce liberada. */
