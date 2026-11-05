@@ -6,7 +6,7 @@ import { getLegacyPublicVideoUrl, getMediaUrl } from '@/lib/storage';
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Play, Pause, Volume2, VolumeX, X, AlertTriangle } from 'lucide-react';
 import { SITE_CONFIG } from '@/config/siteConfig';
-import { trackProductClick, trackSocialClick } from '@/utils/analytics';
+import { trackProductClick, trackSocialClick, trackBeginCheckout, trackUiClick } from '@/utils/analytics';
 import { ReticulaBackground } from '@/components/ReticulaBackground';
 import { getRandomAuthorPhotos, AuthorPhotoPair } from '@/utils/authorPhotos';
 import dynamic from 'next/dynamic';
@@ -354,11 +354,12 @@ export const ColorMasterLanding: React.FC = () => {
   const handleApply25Discount = (e?: React.MouseEvent) => {
     if (e) e.preventDefault();
     setHasDiscount25(true);
+    trackUiClick('aplicar_desconto_25');
     try {
       sessionStorage.setItem('flmmkr_discount_25', 'true');
     } catch {}
     closeExpiredTooltip();
-    openCheckout();
+    openCheckout('desconto_25');
   };
 
   // Disparado ao concluir o preloader: se for a primeira visita, abre o tooltip no logo FLMMKR (apenas 1 vez por usuário)
@@ -604,7 +605,8 @@ export const ColorMasterLanding: React.FC = () => {
    * Todos os botões de compra passam por aqui. Na Black November, o clique para o cronômetro da pessoa
    * no servidor (o preço de R$ 95 fica garantido para ela no checkout).
    */
-  function openCheckout() {
+  function openCheckout(source = 'desconhecido') {
+    trackBeginCheckout(source, displayPrice);
     setCheckoutModalOpen(true);
     if (!isBlackNovember || isClaimed || isExpired) return;
     setIsClaimed(true);
@@ -633,10 +635,12 @@ export const ColorMasterLanding: React.FC = () => {
   };
 
   const toggleFaq = (index: number) => {
+    if (openFaq !== index) trackUiClick('faq_abrir', { item: index + 1 });
     setOpenFaq(openFaq === index ? null : index);
   };
 
   const toggleModule = (index: number) => {
+    if (openModule !== index) trackUiClick('modulo_abrir', { item: index + 1 });
     setOpenModule(openModule === index ? null : index);
   };
 
@@ -798,7 +802,7 @@ export const ColorMasterLanding: React.FC = () => {
     <div className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] font-sans antialiased selection:bg-[#0071e3]/20 selection:text-[#0071e3]">
       {/* Modal de alerta da Black November (abre ao carregar a página) */}
       {bnModalOpen && bnStage && bnStage.kind !== 'ended' && (
-        <BlackNovemberModal stage={bnStage} active={preloaderDone} onClose={() => setBnModalOpen(false)} onBuy={openCheckout} buyLabel={couponBuyLabel} />
+        <BlackNovemberModal stage={bnStage} active={preloaderDone} onClose={() => setBnModalOpen(false)} onBuy={() => openCheckout('modal_black_november')} buyLabel={couponBuyLabel} />
       )}
 
       {/* Brand Transition Preloader */}
@@ -833,7 +837,7 @@ export const ColorMasterLanding: React.FC = () => {
         regularPrice={priceData.regularPrice}
         checkoutUrl={isExpired ? 'https://www.asaas.com/000/c/iv2p2s5tkbt1qi79' : getAsaasCheckoutUrl()}
         formatTime={formatTime}
-        onOpenCheckout={() => openCheckout()}
+        onOpenCheckout={() => openCheckout('barra_oferta')}
       />
 
       {/* TOP FIXED COUNTDOWN BANNER (SÓ APARECE APÓS SAIR DA HERO E SE NÃO ESTIVER NA FASE DE LANÇAMENTO NEM EXPIRADO) */}
@@ -961,7 +965,7 @@ export const ColorMasterLanding: React.FC = () => {
                     type="button"
                     onClick={() => {
                       closePromoTooltip();
-                      openCheckout();
+                      openCheckout('aviso_promocao');
                     }}
                     className="flex-1 py-1.5 px-3 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold shadow-sm transition-all active:scale-95 flex items-center justify-center cursor-pointer"
                   >
@@ -996,7 +1000,7 @@ export const ColorMasterLanding: React.FC = () => {
           {/* Lado Direito: Acessar + Garantir Acesso */}
           <div className="flex items-center justify-end shrink-0 z-10">
             <button
-              onClick={() => { void openAccess(); }}
+              onClick={() => { trackUiClick('acessar_menu'); void openAccess(); }}
               className="px-3.5 sm:px-4 py-2 sm:py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 hover:border-white/30 transition-all active:scale-95 min-h-[44px] sm:min-h-0 flex items-center justify-center cursor-pointer shrink-0"
             >
               Acessar
@@ -1004,7 +1008,7 @@ export const ColorMasterLanding: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => openCheckout()}
+              onClick={() => openCheckout('menu_fixo')}
               className={`rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold shadow-[0_2px_12px_rgba(0,113,227,0.4),inset_0_1px_1px_rgba(255,255,255,0.3)] transition-all duration-300 active:scale-95 flex items-center justify-center cursor-pointer whitespace-nowrap overflow-hidden ${
                 showNavCheckout
                   ? `opacity-100 scale-100 ml-2 sm:ml-3 px-3.5 sm:px-4 py-2 sm:py-1.5 min-h-[44px] sm:min-h-0 pointer-events-auto ${couponBuyLabel ? 'max-w-[300px]' : 'max-w-[160px]'}`
@@ -1063,7 +1067,7 @@ export const ColorMasterLanding: React.FC = () => {
             </p>
 
             {/* Aviso da Black November: preço de/por e cronômetro */}
-            {bnStage && <BlackNovemberNotice stage={bnStage} isClaimed={isClaimed} onBuy={openCheckout} buyLabel={couponBuyLabel} />}
+            {bnStage && <BlackNovemberNotice stage={bnStage} isClaimed={isClaimed} onBuy={() => openCheckout('aviso_black_november')} buyLabel={couponBuyLabel} />}
 
             {/* Commercial Condition / Price Pill */}
             <div className="inline-flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-1.5 sm:gap-y-2 px-4 py-2 sm:px-8 sm:py-3.5 rounded-2xl sm:rounded-full bg-black/60 backdrop-blur-xl border border-white/20 text-white shadow-2xl mb-6 sm:mb-8 max-w-full">
@@ -1109,7 +1113,7 @@ export const ColorMasterLanding: React.FC = () => {
                 type="button"
                 onClick={() => {
                   trackProductClick('color-master-produto', 'Color Master Hero CTA', '#checkout', 'other');
-                  openCheckout();
+                  openCheckout('hero');
                 }}
                 className="w-full max-w-[260px] sm:max-w-none sm:w-auto px-5 sm:px-8 py-2.5 sm:py-4 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white font-semibold text-[14px] sm:text-base transition-all shadow-[0_3px_14px_rgba(0,113,227,0.4)] flex items-center justify-center active:scale-95 cursor-pointer"
               >
@@ -1306,7 +1310,7 @@ export const ColorMasterLanding: React.FC = () => {
                 {/* Botão Play / Pause */}
                 <button
                   type="button"
-                  onClick={togglePlayProjectVideo}
+                  onClick={() => { trackUiClick('video_projeto_play_pause'); togglePlayProjectVideo(); }}
                   aria-label={isPlayingProjectVideo ? 'Pausar vídeo' : 'Reproduzir vídeo'}
                   className="h-9 sm:h-10 px-4 rounded-full bg-white text-black hover:bg-white/90 text-xs sm:text-[13px] font-semibold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-lg"
                 >
@@ -1962,7 +1966,7 @@ export const ColorMasterLanding: React.FC = () => {
               type="button"
               onClick={() => {
                 trackProductClick('color-master-buy', 'Color Master Buy Checkout', '#checkout', 'other');
-                openCheckout();
+                openCheckout('bloco_compra');
               }}
               className="w-full max-w-[280px] sm:max-w-none sm:w-auto px-6 sm:px-10 py-3 sm:py-4 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white font-semibold text-[14px] sm:text-base transition-all shadow-[0_4px_24px_rgba(0,113,227,0.4)] inline-flex items-center justify-center active:scale-95 cursor-pointer"
             >
@@ -2098,7 +2102,7 @@ export const ColorMasterLanding: React.FC = () => {
           </div>
           <button
             type="button"
-            onClick={() => openCheckout()}
+            onClick={() => openCheckout('barra_inferior')}
             className="px-5 py-2.5 rounded-full bg-[#0071e3] text-white text-xs font-bold shadow-md active:scale-95 shrink-0 min-h-[38px] flex items-center justify-center cursor-pointer"
           >
             {couponBuyLabel ?? 'Garantir Vaga'}

@@ -25,6 +25,7 @@ import {
 import { getAsaasInstallmentValue } from '@/utils/asaasPricing';
 import { PhoneInputWithDdi } from '@/components/PhoneInputWithDdi';
 import { TermsModal } from '@/components/TermsModal';
+import { trackEvent, trackCheckoutStep, trackPaymentMethod, trackPurchase } from '@/utils/analytics';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -143,6 +144,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   // Abandonment tracking ref
   const hasInteractedRef = useRef(false);
   const paymentCompletedRef = useRef(false);
+  // Eventos de funil: cada um dispara uma vez por abertura do modal (e a compra uma vez por pedido).
+  const trackedStepsRef = useRef<Set<string>>(new Set());
+  const purchaseTrackedRef = useRef(false);
+  const markStep = (step: 'dados' | 'endereco' | 'pagamento') => {
+    if (trackedStepsRef.current.has(step)) return;
+    trackedStepsRef.current.add(step);
+    trackCheckoutStep(step);
+  };
 
   // Animate in/out
   useEffect(() => {
@@ -150,6 +159,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setVisible(true);
       setErrorMessage(null);
       paymentCompletedRef.current = false;
+      purchaseTrackedRef.current = false;
+      trackedStepsRef.current = new Set();
     } else {
       setVisible(false);
     }
@@ -175,6 +186,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     // Transição automática de 1 (Dados) -> 2 (Endereço)
     if (activeStep === 1 && !hasAutoAdvancedStep1Ref.current && isStep1Complete()) {
       hasAutoAdvancedStep1Ref.current = true;
+      markStep('dados');
       const timer = setTimeout(() => {
         openStep(2);
       }, 450);
@@ -184,6 +196,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     // Transição automática de 2 (Endereço) -> 3 (Pagamento)
     if (activeStep === 2 && !hasAutoAdvancedStep2Ref.current && isStep2Complete()) {
       hasAutoAdvancedStep2Ref.current = true;
+      markStep('endereco');
       const timer = setTimeout(() => {
         openStep(3);
       }, 450);
@@ -238,6 +251,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   const handleClose = () => {
+    if (!paymentCompletedRef.current) trackEvent('checkout_abandon', { step: activeStep, payment_type: paymentMethod ?? 'nao_definido' });
     recordAbandonment();
     onClose();
   };
@@ -393,6 +407,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
         if (data?.confirmed && data?.activationSent) {
           paymentCompletedRef.current = true;
+          if (!purchaseTrackedRef.current) {
+            purchaseTrackedRef.current = true;
+            trackPurchase(String(pixData.paymentId), targetPrice, 'PIX');
+          }
           setPollingActive(false);
           setActivationRecipientEmail(data.email || email);
           setEmailActivationSent(true);
@@ -468,6 +486,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setErrorMessage('Por favor, selecione sua profissão ou área de atuação.');
       return;
     }
+    markStep('dados');
     setActiveStep(2);
   };
 
@@ -487,6 +506,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setErrorMessage('Por favor, preencha bairro, cidade e estado.');
       return;
     }
+    markStep('endereco');
     setActiveStep(3);
   };
 
@@ -636,6 +656,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             paymentId: data.paymentId
           });
           setPollingActive(true);
+          trackEvent('pix_generated', { currency: 'BRL', value: targetPrice });
         }
       } else if (paymentMethod === 'CREDIT_CARD') {
         if (!cardNumber || !cardHolder || !cardExpiry || !cardCvv) {
@@ -686,11 +707,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         }
 
         paymentCompletedRef.current = true;
+        if (!purchaseTrackedRef.current) {
+          purchaseTrackedRef.current = true;
+          trackPurchase(String(data.paymentId ?? `card-${Date.now()}`), targetPrice, 'CREDIT_CARD');
+        }
         setActivationRecipientEmail(data.email || email);
         setEmailActivationSent(true);
       }
     } catch (err: any) {
       setErrorMessage(err?.message || 'Falha ao processar pagamento.');
+      trackEvent('checkout_error', { payment_type: paymentMethod ?? 'nao_definido' });
     } finally {
       setLoading(false);
     }
@@ -1175,6 +1201,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   type="button"
                   onClick={() => {
                     setPaymentMethod('CREDIT_CARD');
+                    markStep('pagamento');
+                    trackPaymentMethod('CREDIT_CARD', targetPrice);
                     setPixData(null);
                     setPollingActive(false);
                   }}
@@ -1192,6 +1220,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   type="button"
                   onClick={() => {
                     setPaymentMethod('PIX');
+                    markStep('pagamento');
+                    trackPaymentMethod('PIX', targetPrice);
                   }}
                   className={`h-[48px] px-4 rounded-2xl border text-[14px] font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                     paymentMethod === 'PIX'

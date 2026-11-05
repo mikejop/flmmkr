@@ -89,3 +89,40 @@ export function trackPageView(pageType: 'official' | 'social', platform: SocialP
     social_platform: platform
   });
 }
+
+/**
+ * Funil de compra (eventos padrão do GA4, que ele já entende para funil e receita).
+ * Nunca enviar nome, e-mail, CPF ou telefone: só origem, valor e meio de pagamento.
+ */
+const COLOR_MASTER_ITEM = [{ item_id: 'color-master', item_name: 'Color Master', quantity: 1 }];
+
+/** Abriu o checkout. `source` diz qual botão levou até ele. */
+export function trackBeginCheckout(source: string, value: number): void {
+  trackEvent('begin_checkout', { source, currency: 'BRL', value, items: COLOR_MASTER_ITEM });
+}
+
+/** Passo do formulário de checkout concluído (dados, endereço). */
+export function trackCheckoutStep(step: 'dados' | 'endereco' | 'pagamento'): void {
+  trackEvent('checkout_step', { step });
+}
+
+/** Escolheu o meio de pagamento. */
+export function trackPaymentMethod(method: 'PIX' | 'CREDIT_CARD', value: number): void {
+  trackEvent('add_payment_info', { payment_type: method, currency: 'BRL', value, items: COLOR_MASTER_ITEM });
+}
+
+/** Pagamento confirmado. `transactionId` evita que o GA4 conte o mesmo pedido duas vezes. */
+export function trackPurchase(transactionId: string, value: number, method: 'PIX' | 'CREDIT_CARD'): void {
+  trackEvent('purchase', {
+    transaction_id: transactionId,
+    currency: 'BRL',
+    value,
+    payment_type: method,
+    items: COLOR_MASTER_ITEM,
+  });
+}
+
+/** Clique em botão ou elemento da página (login, desconto, FAQ, módulo, vídeo). */
+export function trackUiClick(name: string, extra: AnalyticsEventParams = {}): void {
+  trackEvent('ui_click', { element: name, ...extra });
+}
