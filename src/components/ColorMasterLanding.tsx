@@ -16,6 +16,27 @@ import { getDeviceFingerprint } from '@/utils/deviceFingerprint';
 import { formatAsaas12x, getAsaas12xInstallmentValue } from '@/utils/asaasPricing';
 import { BlackNovemberModal, BlackNovemberNotice, useServerNow, type BlackNovemberStage } from '@/components/BlackNovember';
 import { useCoupon } from '@/hooks/useCoupon';
+import { isBlackNovember as isBlackNovemberNow, BLACK_NOVEMBER_START_ISO, BLACK_NOVEMBER_END_ISO } from '@/utils/priceSchedule';
+
+/** Aviso da Black November: aparece para todos, no máximo 3 vezes por navegador, e depois não volta. */
+const BN_MODAL_VIEWS_KEY = 'flmmkr_bn_modal_views';
+const BN_MODAL_MAX_VIEWS = 3;
+let blackNovemberModalDecision: boolean | null = null; // uma decisão por carregamento da página (evita contar duas vezes)
+function takeBlackNovemberModalView(): boolean {
+  if (blackNovemberModalDecision !== null) return blackNovemberModalDecision;
+  blackNovemberModalDecision = decideBlackNovemberModalView();
+  return blackNovemberModalDecision;
+}
+function decideBlackNovemberModalView(): boolean {
+  try {
+    const views = parseInt(window.localStorage.getItem(BN_MODAL_VIEWS_KEY) || '0', 10) || 0;
+    if (views >= BN_MODAL_MAX_VIEWS) return false;
+    window.localStorage.setItem(BN_MODAL_VIEWS_KEY, String(views + 1));
+  } catch {
+    // Sem como contar (armazenamento bloqueado): mostra, para ninguém ficar sem o aviso.
+  }
+  return true;
+}
 
 // Dynamic Modals (Carregados sob demanda para não pesar o bundle inicial)
 const LoginModal = dynamic(
@@ -478,8 +499,8 @@ export const ColorMasterLanding: React.FC = () => {
               const bn = data.blackNovember;
               if (bn && typeof data.serverNow === 'number') {
                 const isSoon = !data.isBlackNovember && data.serverNow < Date.parse(bn.startsAt);
-                const isLive = Boolean(data.isBlackNovember) && !data.isExpired;
-                if (isSoon || isLive) {
+                const isLive = Boolean(data.isBlackNovember);
+                if ((isSoon || isLive) && takeBlackNovemberModalView()) {
                   // O aviso de 1:30 da oferta não pode ficar por cima: só abre depois que o anúncio sumir
                   setWarningModalOpen(false);
                   hasWarnedRef.current = false;
@@ -500,7 +521,15 @@ export const ColorMasterLanding: React.FC = () => {
             }
           });
       })
-      .catch(() => {})
+      .catch(() => {
+        // Sem resposta do servidor, o aviso da Black November ainda aparece (pelo calendário da campanha).
+        const now = new Date();
+        if (isBlackNovemberNow(now)) {
+          setIsBlackNovember(true);
+          setBnInfo({ startsAtMs: Date.parse(BLACK_NOVEMBER_START_ISO), endsAtMs: Date.parse(BLACK_NOVEMBER_END_ISO), serverOffsetMs: 0 });
+          if (takeBlackNovemberModalView()) setBnModalOpen(true);
+        }
+      })
       .finally(() => {
         setIsPriceLoaded(true);
       });
@@ -602,21 +631,11 @@ export const ColorMasterLanding: React.FC = () => {
 
 
   /**
-   * Todos os botões de compra passam por aqui. Na Black November, o clique para o cronômetro da pessoa
-   * no servidor (o preço de R$ 95 fica garantido para ela no checkout).
+   * Todos os botões de compra passam por aqui. Black November é preço fixo, sem cronômetro: não há o que congelar.
    */
   function openCheckout(source = 'desconhecido') {
     trackBeginCheckout(source, displayPrice);
     setCheckoutModalOpen(true);
-    if (!isBlackNovember || isClaimed || isExpired) return;
-    setIsClaimed(true);
-    fetch('/api/offer-timer/claim', { method: 'POST' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        // Sem confirmação do servidor, o cronômetro volta a correr (quem decide o preço é o servidor)
-        if (!applyTimerSnapshot(data)) setIsClaimed(false);
-      })
-      .catch(() => setIsClaimed(false));
   }
 
   function closeCheckout() {
@@ -952,7 +971,11 @@ export const ColorMasterLanding: React.FC = () => {
 
                 {priceData.isLaunchPhase ? (
                   <p className="text-[13px] sm:text-[13.5px] leading-snug font-medium text-white/90 mb-3">
-                    O preço promocional vai acabar no dia <strong className="text-white font-bold">{priceData.nextPriceDate}</strong>. Aproveite antes que o valor mude!
+                    {priceData.nextPriceDate ? (
+                      <>O preço promocional vai acabar no dia <strong className="text-white font-bold">{priceData.nextPriceDate}</strong>. Aproveite antes que o valor mude!</>
+                    ) : (
+                      <>O preço de Black November é por tempo limitado. Aproveite antes que o valor mude!</>
+                    )}
                   </p>
                 ) : (
                   <p className="text-[13px] sm:text-[13.5px] leading-snug font-medium text-white/90 mb-3">
@@ -1881,7 +1904,7 @@ export const ColorMasterLanding: React.FC = () => {
               {priceData.isLaunchPhase ? (
                 <>
                   <div className="inline-block px-3.5 py-1 rounded-full bg-[#0071e3]/10 text-[#0071e3] text-[12px] font-semibold uppercase tracking-[0.04em] mb-2 border border-[#0071e3]/20">
-                    {hasPromoPrice ? `${priceData.batchName} • Válido até ${priceData.nextPriceDate?.slice(0, 5)}` : priceData.batchName}
+                    {hasPromoPrice ? (priceData.nextPriceDate ? `${priceData.batchName} • Válido até ${priceData.nextPriceDate.slice(0, 5)}` : `${priceData.batchName} • Tempo limitado`) : priceData.batchName}
                   </div>
                   {hasPromoPrice && (
                     <span className="text-[13px] sm:text-sm text-[#86868b] block line-through">
@@ -1894,7 +1917,7 @@ export const ColorMasterLanding: React.FC = () => {
                   <div className="text-[15px] sm:text-lg font-bold text-[#0071e3] mt-1.5 sm:mt-2">
                     ou em {formatInstallment(priceData.promoPrice)} no cartão
                   </div>
-                  {hasPromoPrice && (
+                  {hasPromoPrice && priceData.nextPriceDate && (
                     <span className="text-[12px] sm:text-sm font-medium text-[#86868b] mt-1.5 block">
                       {priceData.batchName} (Garantido até {priceData.nextPriceDate})
                     </span>

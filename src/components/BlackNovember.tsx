@@ -12,9 +12,8 @@ export const BN_YELLOW = '#FFC21A';
 export const BN_RED = '#E3262E';
 
 export const BN_REGULAR_PRICE = 195;
-export const BN_PRICE = 95;
-export const BN_PERCENT_OFF = Math.round((1 - BN_PRICE / BN_REGULAR_PRICE) * 100); // 51
-export const BN_MINUTES = 7;
+export const BN_PRICE = 67;
+export const BN_PERCENT_OFF = Math.round((1 - BN_PRICE / BN_REGULAR_PRICE) * 100); // 66
 const PLUGINS_TEXT = 'Você também terá acesso aos plugins da FLMMKR, inclusive os que estão em Close Beta.';
 
 const AUTO_CLOSE_MS = 5000;
@@ -318,8 +317,8 @@ export function BlackNovemberModal({ stage, active, onClose, onBuy, buyLabel }: 
             O Color Master Produtos sai de <span className="line-through text-white/50">R$ {BN_REGULAR_PRICE}</span> por{' '}
             <strong className="text-white">R$ {BN_PRICE}</strong> ({BN_PERCENT_OFF}% OFF).{' '}
             {stage.kind === 'soon'
-              ? `Quando a promoção começar, você vai ter só ${BN_MINUTES} minutos para aproveitar.`
-              : `Você tem só ${BN_MINUTES} minutos para aproveitar. Clicou em comprar, o tempo para e o preço fica garantido.`}
+              ? 'Quando a promoção começar, o preço será esse.'
+              : 'Preço de Black November por tempo limitado.'}
           </p>
           <p className="mt-2 text-[14px] leading-snug text-white/85">{PLUGINS_TEXT}</p>
 
@@ -355,8 +354,8 @@ export function BlackNovemberModal({ stage, active, onClose, onBuy, buyLabel }: 
   );
 }
 
-/** Aviso da Black November dentro da landing: preço de/por e o cronômetro (até o início, os 7 min da pessoa, ou o fim deles). */
-export function BlackNovemberNotice({ stage, isClaimed, onBuy, buyLabel }: { stage: Stage; isClaimed: boolean; onBuy: () => void; buyLabel?: string | null }) {
+/** Aviso da Black November dentro da landing: preço de/por e, até o início da campanha, a contagem regressiva. Sem cronômetro durante a campanha. */
+export function BlackNovemberNotice({ stage, onBuy, buyLabel }: { stage: Stage; isClaimed?: boolean; onBuy: () => void; buyLabel?: string | null }) {
   return (
     <div className={`w-full max-w-3xl mx-auto mb-6 sm:mb-8 rounded-2xl bg-black/80 ${styles.noticeIn} backdrop-blur-xl ring-1 ring-white/15 px-4 py-4 sm:px-6 sm:py-5 text-white shadow-2xl`}>
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-6">
@@ -369,20 +368,18 @@ export function BlackNovemberNotice({ stage, isClaimed, onBuy, buyLabel }: { sta
           </p>
           <p className="mt-1 text-xs text-white/60">
             {stage.kind === 'soon'
-              ? `Começa ${formatStart(stage.startsAtMs)} (Brasília). Cada pessoa terá ${BN_MINUTES} minutos.`
-              : stage.kind === 'ended'
-                ? `O seu tempo para aproveitar a Black November acabou.`
-                : isClaimed
-                ? `Seu preço de R$ ${BN_PRICE} está garantido.`
-                : `Você tem ${BN_MINUTES} minutos para garantir este preço.`}
+              ? `Começa ${formatStart(stage.startsAtMs)} (Brasília).`
+              : 'Preço de R$ ' + BN_PRICE + ' por tempo limitado.'}
           </p>
           <p className="mt-1 text-xs text-white/60">{PLUGINS_TEXT}</p>
         </div>
         <div className="flex flex-col items-center gap-2 shrink-0">
-          <span className="text-[10px] uppercase tracking-[0.22em] text-white/60">
-            {stage.kind === 'soon' ? 'Começa em' : stage.kind === 'ended' ? 'Tempo esgotado' : isClaimed ? 'Tempo parado' : 'Seu tempo'}
-          </span>
-          <CountdownBlocks ms={stage.kind === 'soon' ? stage.startsAtMs - stage.now : stage.kind === 'ended' ? 0 : stage.remainingSeconds * 1000} size="sm" />
+          {stage.kind === 'soon' && (
+            <>
+              <span className="text-[10px] uppercase tracking-[0.22em] text-white/60">Começa em</span>
+              <CountdownBlocks ms={stage.startsAtMs - stage.now} size="sm" />
+            </>
+          )}
           {stage.kind === 'live' && (
             <button
               type="button"

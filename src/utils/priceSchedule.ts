@@ -28,7 +28,7 @@ export interface BatchPriceInfo {
 export const LOTE1_END_ISO = '2026-10-16T23:59:59-03:00'; // R$ 95 fixo, sem cronômetro
 export const LOTE2_END_ISO = '2026-10-19T23:59:59-03:00'; // R$ 125 (cronômetro de 15 min para R$ 95)
 export const LOTE3_END_ISO = '2026-10-22T23:59:59-03:00'; // R$ 150 por 3 dias (cronômetro de 10 min para R$ 95)
-// Black November: R$ 195 por R$ 67, com 7 min por pessoa (uma vez só durante a campanha).
+// Black November: R$ 195 por R$ 67, preço fixo e sem cronômetro até o último dia de novembro.
 export const BLACK_NOVEMBER_START_ISO = '2026-10-30T12:30:00-03:00';
 export const BLACK_NOVEMBER_END_ISO = '2026-11-30T23:59:59-03:00';
 
@@ -58,7 +58,7 @@ function build(phaseId: PricePhaseId, promoPrice: number, currentBatchPrice: num
  * - 17/10 a 19/10 23:59: R$ 125; o cronômetro de 15 min garante R$ 95;
  * - 20/10 a 22/10 23:59: R$ 150; o cronômetro de 10 min garante R$ 95;
  * - 23/10 até o início da Black November: R$ 195 (valor real), sem desconto e sem cronômetro;
- * - Black November (30/10/2026 12:30 a 30/11/2026 23:59): R$ 195; o cronômetro de 7 min garante R$ 95;
+ * - Black November (30/10/2026 12:30 a 30/11/2026 23:59): R$ 67 fixo, sem cronômetro (valor real R$ 195);
  * - depois: R$ 195 (valor real); o cronômetro de 3 min dá 40% de desconto (R$ 117).
  */
 export function getCurrentBatchPrice(now: Date = new Date()): BatchPriceInfo {
@@ -68,7 +68,7 @@ export function getCurrentBatchPrice(now: Date = new Date()): BatchPriceInfo {
   if (t <= new Date(LOTE3_END_ISO).getTime()) return build('lot150', 95, 150, 10, '3º Lote Promocional', '22/10/2026');
   if (t < new Date(BLACK_NOVEMBER_START_ISO).getTime()) return build('preBlack', REGULAR_PRICE, REGULAR_PRICE, 0, 'Preço Oficial', '30/10/2026 às 12:30');
   // Sem data de fim: o cliente não vê até quando vai a Black November (na página é só "tempo limitado").
-  if (isBlackNovember(now)) return build('black', 95, REGULAR_PRICE, 7, 'Black November');
+  if (isBlackNovember(now)) return build('black', 67, REGULAR_PRICE, 0, 'Black November');
   return build('full', Math.round(REGULAR_PRICE * (1 - FULL_PRICE_PROMO_PERCENT / 100)), REGULAR_PRICE, 3, 'Preço Oficial Regular');
 }
 

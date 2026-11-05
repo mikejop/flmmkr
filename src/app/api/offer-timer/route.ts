@@ -24,6 +24,7 @@ export async function GET(req: NextRequest) {
       remainingSeconds: 0,
       isExpired: false,
       isLaunchPhase: true,
+      isBlackNovember: batchInfo.phaseId === 'black',
       promoPrice: batchInfo.promoPrice,
       currentBatchPrice: batchInfo.currentBatchPrice,
       regularPrice: batchInfo.regularPrice,
