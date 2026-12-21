@@ -28,7 +28,6 @@ import { getMediaUrl } from '@/lib/storage';
 import { MemberPreloader } from '@/components/MemberPreloader';
 import { AccountSettingsModal } from '@/components/AccountSettingsModal';
 import { DeviceSessionKickedModal } from '@/components/DeviceSessionKickedModal';
-import VideoLessonPlayer, { VideoLessonPlayerHandle } from '@/components/VideoLessonPlayer';
 import LessonComments from '@/components/LessonComments';
 import NotificationsDropdown from '@/components/NotificationsDropdown';
 import DownloadMenu from '@/components/DownloadMenu';
@@ -46,8 +45,8 @@ import { useNewLessons } from '@/hooks/useNewLessons';
 import { LessonReleaseTooltip, LessonLockedPanel } from '@/components/LessonReleaseTooltip';
 import GerenciamentoCoresArticle from '@/components/GerenciamentoCoresArticle';
 import GenericLessonArticle from '@/components/GenericLessonArticle';
-import PandaPlaylistPlayer from '@/components/PandaPlaylistPlayer';
-import { hasLessonVideo } from '@/config/lessonsWithVideo';
+import VimeoLessonPlayer from '@/components/VimeoLessonPlayer';
+import LessonPlayerNotice from '@/components/LessonPlayerNotice';
 import FloatingCompleteButton from '@/components/FloatingCompleteButton';
 import ScrollShrinkVideo, { type ScrollShrinkVideoHandle } from '@/components/ScrollShrinkVideo';
 
@@ -239,7 +238,6 @@ export function MemberAreaApp({ skipInternalPreloader = false }: { skipInternalP
 
   // Comentário/resposta a abrir (vindo de uma notificação)
   const [focusCommentId, setFocusCommentId] = useState<string | null>(null);
-  const playerRef = useRef<VideoLessonPlayerHandle>(null);
   const shrinkRef = useRef<ScrollShrinkVideoHandle>(null);
   const sidebarCollapsedForLessonRef = useRef<string | null>(null);
 
@@ -1409,9 +1407,9 @@ export function MemberAreaApp({ skipInternalPreloader = false }: { skipInternalP
                   {/* Video Player on Top */}
                   <div id={LESSON_VIDEO_ANCHOR} className="w-full">
                     <ScrollShrinkVideo ref={shrinkRef} containerRef={lessonContainerRef} resetKey={activeLessonId} onRevealChange={setIsTitleStuck}>
-                    {hasLessonVideo(activeLessonId) ? (
-                      // Mesmo player Panda em todas as aulas que têm vídeo (key reinicia o estado a cada aula)
-                      <PandaPlaylistPlayer
+                    {activeLessonId === 'mod1-analise-tecnica' ? (
+                      // Aula "Análise da Imagem": player Vimeo próprio (sem o player do Panda)
+                      <VimeoLessonPlayer
                         key={activeLessonId}
                         lessonId={activeLessonId}
                         studentName={studentDisplayName}
@@ -1419,15 +1417,8 @@ export function MemberAreaApp({ skipInternalPreloader = false }: { skipInternalP
                         onPlay={handleVideoPlay}
                       />
                     ) : (
-                      <VideoLessonPlayer
-                        ref={playerRef}
-                        videoUrl={activeLesson.videoUrl}
-                        lessonId={activeLessonId}
-                        title={activeLesson.title}
-                        studentName={studentDisplayName}
-                        onLessonEnded={handleLastVideoEnded}
-                        onPlay={handleVideoPlay}
-                      />
+                      // Demais aulas: aviso de manutenção dos servidores com contato pelo WhatsApp
+                      <LessonPlayerNotice title={activeLesson.title} />
                     )}
                     </ScrollShrinkVideo>
                   </div>

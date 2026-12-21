@@ -34,7 +34,6 @@ export const LESSON_VIDEOS: Record<string, LessonVideoSeed[]> = {
     { id: 'c9e4c369-6fee-4a01-ae92-4151e4320a78', title: 'Analisando as Referências', partLabel: 'Parte 02' },
   ],
   'mod1-analise-tecnica': [
-    { id: 'c9f6f93e-36fb-46c0-a414-d2387c356809', title: 'Análise Técnica — Profundidade de bits' },
     { id: '1256938436', provider: 'vimeo', title: 'Análise da Imagem', partLabel: 'Parte 01' },
     { id: '1256938435', provider: 'vimeo', vimeoHash: '85dd2ed812', title: 'Análise da Imagem', partLabel: 'Parte 02' },
   ],
