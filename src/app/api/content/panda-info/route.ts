@@ -35,6 +35,12 @@ function vimeoEmbedUrl(videoId: string, hash?: string): string {
   return `https://player.vimeo.com/video/${videoId}${hash ? `?h=${encodeURIComponent(hash)}` : ''}`;
 }
 
+/** O oEmbed do Vimeo entrega a capa em 295x166; o CDN aceita o mesmo caminho em resolução maior. */
+function vimeoThumbnailLarge(url: string): string {
+  if (!url) return '';
+  return url.replace(/_\d+x\d+/, '_1920x1080');
+}
+
 function fallbackInfo(videoId: string): PandaVideoInfo {
   const seed = findLessonVideo(videoId);
   if (seed?.provider === 'vimeo') {
@@ -84,13 +90,12 @@ async function fetchVideoOEmbedRemote(videoId: string): Promise<PandaVideoInfo> 
     if (!res.ok) throw new Error(`Vimeo API error status ${res.status}`);
     const data = await res.json();
     const duration = Number(data.duration) || fallback.duration || 0;
-    const thumb = typeof data.thumbnail_url === 'string' ? data.thumbnail_url : '';
+    const thumb = typeof data.thumbnail_url === 'string' ? vimeoThumbnailLarge(data.thumbnail_url) : '';
     return {
       id: videoId,
       title: cleanVideoTitle(data.title || fallback.title || 'Vídeo da aula'),
       thumbnail_url: thumb,
-      // O Vimeo desenha a própria capa no player; não usamos a capa própria por cima.
-      poster_url: '',
+      poster_url: thumb,
       duration,
       duration_formatted: formatDuration(duration),
       embed_url: vimeoEmbedUrl(videoId, seed.vimeoHash),

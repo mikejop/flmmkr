@@ -148,11 +148,14 @@ function VimeoLessonPlayerInner({
   const appliedQualityRef = useRef('');
   const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingPlayRef = useRef(false);
+  const isPlayingRef = useRef(false);
 
   const [tracker, setTracker] = useState<VideoProgressTracker | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isBuffering, setIsBuffering] = useState(true);
+  const [isBuffering, setIsBuffering] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(activeVideo.duration || 0);
   const [isMuted, setIsMuted] = useState(false);
@@ -170,6 +173,8 @@ function VimeoLessonPlayerInner({
     [qualities, sourceHeight],
   );
   const activeQuality = qualityChoices.find((q) => q.key === qualityKey) || qualityChoices[0];
+  const posterUrl = activeVideo.poster_url || activeVideo.thumbnail_url || '';
+  const showPoster = !!posterUrl && !hasStarted && !videoError;
 
   const post = useCallback((method: string, value?: unknown) => {
     const win = iframeRef.current?.contentWindow;
@@ -204,12 +209,17 @@ function VimeoLessonPlayerInner({
     if (initKeyRef.current === key) return;
     initKeyRef.current = key;
     setIsReady(true);
+    setIsBuffering(false);
     post('getDuration');
     post('getCurrentTime');
     post('getQualities');
     post('getVideoHeight');
     post('getMuted');
     post('getVolume');
+    if (pendingPlayRef.current) {
+      pendingPlayRef.current = false;
+      post('play');
+    }
   }, [activeVideo.id, iframeKey, post]);
 
   const subscribeEvents = useCallback(() => {
@@ -261,11 +271,14 @@ function VimeoLessonPlayerInner({
       clearTimeout(initTimerRef.current);
       initTimerRef.current = null;
     }
+    pendingPlayRef.current = false;
+    isPlayingRef.current = false;
     setCurrentIndex(index);
     setIframeKey((k) => k + 1);
     setIsReady(false);
     setIsPlaying(false);
-    setIsBuffering(true);
+    setIsBuffering(false);
+    setHasStarted(false);
     setCurrentTime(0);
     setDuration(videos[index]?.duration || 0);
     setQualities([]);
@@ -304,6 +317,9 @@ function VimeoLessonPlayerInner({
             initPlayer();
             break;
           case 'play': {
+            pendingPlayRef.current = false;
+            isPlayingRef.current = true;
+            setHasStarted(true);
             setIsPlaying(true);
             setIsBuffering(false);
             setShowControls(true);
@@ -316,7 +332,9 @@ function VimeoLessonPlayerInner({
             setIsBuffering(false);
             break;
           case 'pause':
+            isPlayingRef.current = false;
             setIsPlaying(false);
+            setIsBuffering(false);
             setShowControls(true);
             clearControlsTimer();
             tracker?.handle(
@@ -346,7 +364,9 @@ function VimeoLessonPlayerInner({
             );
             break;
           case 'ended': {
+            isPlayingRef.current = false;
             setIsPlaying(false);
+            setIsBuffering(false);
             setShowControls(true);
             clearControlsTimer();
             tracker?.handle(activeVideo.id, lessonId || 'mod1-analise-tecnica', { message: 'panda_ended' }, activeVideo.duration || undefined);
@@ -361,7 +381,7 @@ function VimeoLessonPlayerInner({
             }
             break;
           case 'bufferstart':
-            setIsBuffering(true);
+            if (isPlayingRef.current || pendingPlayRef.current) setIsBuffering(true);
             break;
           case 'bufferend':
             setIsBuffering(false);
@@ -435,9 +455,17 @@ function VimeoLessonPlayerInner({
   }, []);
 
   const togglePlay = useCallback(() => {
-    if (!isReady || videoError) return;
-    if (isPlaying) post('pause');
-    else post('play');
+    if (videoError) return;
+    if (isPlaying) {
+      post('pause');
+      return;
+    }
+    if (!isReady) {
+      pendingPlayRef.current = true;
+      setIsBuffering(true);
+      return;
+    }
+    post('play');
   }, [isReady, isPlaying, post, videoError]);
 
   const seekTo = useCallback((seconds: number) => {
@@ -486,9 +514,11 @@ function VimeoLessonPlayerInner({
   }, [isPlaying, scheduleHideControls]);
 
   const retry = useCallback(() => {
+    pendingPlayRef.current = false;
     setVideoError(false);
     setIsReady(false);
-    setIsBuffering(true);
+    setIsBuffering(false);
+    setHasStarted(false);
     initKeyRef.current = '';
     resumedKeyRef.current = '';
     appliedQualityRef.current = '';
@@ -521,6 +551,15 @@ function VimeoLessonPlayerInner({
           }}
         />
 
+        {/* Thumbnail da aula (capa enviada no Vimeo): aparece até o primeiro play */}
+        {showPoster && (
+          <div className="pointer-events-none absolute inset-0 z-[12] overflow-hidden bg-black">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={posterUrl} alt="" className="h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-black/10" aria-hidden="true" />
+          </div>
+        )}
+
         {/* Camada de clique: play/pause com um clique, tela cheia com duplo clique */}
         <div
           role="button"
@@ -537,16 +576,16 @@ function VimeoLessonPlayerInner({
         />
 
         {/* Botão central de play (some quando está tocando) */}
-        {isReady && !isPlaying && !videoError && (
-          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/20">
+        {!isPlaying && !videoError && !isBuffering && (
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/15">
             <span className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-[#0071e3] text-white shadow-2xl pl-1">
               <Play className="h-7 w-7 sm:h-9 sm:w-9 fill-white" aria-hidden="true" />
             </span>
           </div>
         )}
 
-        {/* Carregando / bufferizando */}
-        {(!isReady || isBuffering) && !videoError && (
+        {/* Carregando / bufferizando (só enquanto toca ou quando não há thumbnail) */}
+        {(isBuffering || (!isReady && !showPoster)) && !videoError && (
           <div className="pointer-events-none absolute inset-0 z-[25] flex flex-col items-center justify-center gap-3 bg-black/50">
             <Loader2 className="h-10 w-10 animate-spin text-white" aria-hidden="true" />
             <span role="status" className="text-xs font-medium text-white/80">Carregando vídeo…</span>
