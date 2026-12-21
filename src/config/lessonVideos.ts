@@ -30,12 +30,8 @@ export const LESSON_VIDEOS: Record<string, LessonVideoSeed[]> = {
     { id: 'd792f957-2169-4efe-9b64-bc27a16bdb39', title: 'Introdução ao DaVinci Resolve', partLabel: 'Parte 02', duration: 789 },
   ],
   'mod1-referencia': [
-    { id: 'fe5249ee-acb9-48fe-a718-e52da4829ae1', title: 'Analisando as Referências', partLabel: 'Parte 01' },
-    { id: 'c9e4c369-6fee-4a01-ae92-4151e4320a78', title: 'Analisando as Referências', partLabel: 'Parte 02' },
-  ],
-  'mod1-analise-tecnica': [
-    { id: '1256938436', provider: 'vimeo', title: 'Análise da Imagem', partLabel: 'Parte 01' },
-    { id: '1256938435', provider: 'vimeo', vimeoHash: '85dd2ed812', title: 'Análise da Imagem', partLabel: 'Parte 02' },
+    { id: '1256938436', provider: 'vimeo', title: 'Analisando as Referências', partLabel: 'Parte 01' },
+    { id: '1256938435', provider: 'vimeo', vimeoHash: '85dd2ed812', title: 'Analisando as Referências', partLabel: 'Parte 02' },
   ],
   'mod1-2': [
     { id: 'daedd222-f8da-4bf6-8a22-2c94904c6ed3', title: 'Gerenciamento de Cores', partLabel: 'Parte 01', defaultSubtitle: 'pt-BR' },

@@ -93,7 +93,7 @@ async function fetchVideoOEmbedRemote(videoId: string): Promise<PandaVideoInfo> 
     const thumb = typeof data.thumbnail_url === 'string' ? vimeoThumbnailLarge(data.thumbnail_url) : '';
     return {
       id: videoId,
-      title: cleanVideoTitle(data.title || fallback.title || 'Vídeo da aula'),
+      title: cleanVideoTitle(seed.title || data.title || fallback.title || 'Vídeo da aula'),
       thumbnail_url: thumb,
       poster_url: thumb,
       duration,

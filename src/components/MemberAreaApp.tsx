@@ -1407,8 +1407,8 @@ export function MemberAreaApp({ skipInternalPreloader = false }: { skipInternalP
                   {/* Video Player on Top */}
                   <div id={LESSON_VIDEO_ANCHOR} className="w-full">
                     <ScrollShrinkVideo ref={shrinkRef} containerRef={lessonContainerRef} resetKey={activeLessonId} onRevealChange={setIsTitleStuck}>
-                    {activeLessonId === 'mod1-analise-tecnica' ? (
-                      // Aula "Análise da Imagem": player Vimeo próprio (sem o player do Panda)
+                    {activeLessonId === 'mod1-referencia' ? (
+                      // Aula "Analisando as Referências": player Vimeo próprio (sem o player do Panda)
                       <VimeoLessonPlayer
                         key={activeLessonId}
                         lessonId={activeLessonId}

@@ -325,7 +325,7 @@ function VimeoLessonPlayerInner({
             setShowControls(true);
             scheduleHideControls();
             onPlay?.();
-            tracker?.handle(activeVideo.id, lessonId || 'mod1-analise-tecnica', { message: 'panda_play' }, activeVideo.duration || undefined);
+            tracker?.handle(activeVideo.id, lessonId || 'mod1-referencia', { message: 'panda_play' }, activeVideo.duration || undefined);
             break;
           }
           case 'playing':
@@ -339,7 +339,7 @@ function VimeoLessonPlayerInner({
             clearControlsTimer();
             tracker?.handle(
               activeVideo.id,
-              lessonId || 'mod1-analise-tecnica',
+              lessonId || 'mod1-referencia',
               { message: 'panda_pause', currentTime: typeof d.seconds === 'number' ? d.seconds : undefined },
               activeVideo.duration || undefined,
             );
@@ -349,7 +349,7 @@ function VimeoLessonPlayerInner({
             if (typeof d.duration === 'number' && d.duration > 0) setDuration(d.duration);
             tracker?.handle(
               activeVideo.id,
-              lessonId || 'mod1-analise-tecnica',
+              lessonId || 'mod1-referencia',
               { message: 'panda_timeupdate', currentTime: d.seconds, duration: d.duration },
               activeVideo.duration || undefined,
             );
@@ -358,7 +358,7 @@ function VimeoLessonPlayerInner({
             if (typeof d.seconds === 'number') setCurrentTime(d.seconds);
             tracker?.handle(
               activeVideo.id,
-              lessonId || 'mod1-analise-tecnica',
+              lessonId || 'mod1-referencia',
               { message: 'panda_seeked', currentTime: d.seconds },
               activeVideo.duration || undefined,
             );
@@ -369,7 +369,7 @@ function VimeoLessonPlayerInner({
             setIsBuffering(false);
             setShowControls(true);
             clearControlsTimer();
-            tracker?.handle(activeVideo.id, lessonId || 'mod1-analise-tecnica', { message: 'panda_ended' }, activeVideo.duration || undefined);
+            tracker?.handle(activeVideo.id, lessonId || 'mod1-referencia', { message: 'panda_ended' }, activeVideo.duration || undefined);
             setCompletedVideos((prev) => (prev.includes(activeVideo.id) ? prev : [...prev, activeVideo.id]));
             if (currentIndex >= videos.length - 1) onLessonEnded?.();
             break;
@@ -822,7 +822,7 @@ function VimeoLessonPlayerInner({
 }
 
 export default function VimeoLessonPlayer(props: VimeoLessonPlayerProps) {
-  const lessonId = props.lessonId || 'mod1-analise-tecnica';
+  const lessonId = props.lessonId || 'mod1-referencia';
   type LoadState = { lessonId: string; status: 'loading' | 'error' | 'ready'; videos: VimeoVideoItem[]; denied?: boolean };
   const [loaded, setLoaded] = useState<LoadState>({ lessonId, status: 'loading', videos: [] });
   const state: LoadState = loaded.lessonId === lessonId ? loaded : { lessonId, status: 'loading', videos: [] };
