@@ -93,6 +93,7 @@ function PandaPlaylistPlayerInner({
   const videosCountRef = useRef(videos.length);
 
   const activeVideo = videos[currentIndex] || videos[0];
+  const isVimeo = activeVideo.embed_url.includes('player.vimeo.com');
   // Só aula com 2+ vídeos tem lista; com 1 vídeo aparece apenas o player.
   const hasPlaylist = videos.length > 1;
 
@@ -213,6 +214,7 @@ function PandaPlaylistPlayerInner({
 
   // 2.1 Liga a API do PandaPlayer ao iframe atual (PiP que acompanha a rolagem, como no embed oficial)
   useEffect(() => {
+    if (isVimeo) return;
     const w = window as PandaWindow;
     const playerId = `panda-${activeVideo.id}`;
     const init = () => {
@@ -228,21 +230,59 @@ function PandaPlaylistPlayerInner({
       w.pandascripttag = w.pandascripttag || [];
       w.pandascripttag.push(init);
     }
-  }, [activeVideo.id, iframeKey, tracker]);
+  }, [activeVideo.id, iframeKey, tracker, isVimeo]);
+
+  // 2.2 No Vimeo, assina os eventos do player (play, pause, tempo, fim) via postMessage
+  useEffect(() => {
+    if (!isVimeo || !tracker) return;
+    const frame = document.getElementById(`panda-${activeVideo.id}`) as HTMLIFrameElement | null;
+    const win = frame?.contentWindow as (Window & { __vimeoSubscribed?: boolean }) | null;
+    if (!win || win.__vimeoSubscribed) return;
+    win.__vimeoSubscribed = true;
+    for (const value of ['play', 'pause', 'timeupdate', 'ended', 'seeked']) {
+      win.postMessage({ method: 'addEventListener', value }, '*');
+    }
+  }, [activeVideo.id, iframeKey, tracker, loadedKey, isVimeo]);
 
   // 3. Listener de Autoplay Sequencial: ao terminar um vídeo, passa automaticamente para o outro
   useEffect(() => {
     const handlePandaMessage = (event: MessageEvent) => {
-      // Captura mensagens enviadas pelo iframe do PandaVideo
+      // Captura mensagens enviadas pelo iframe do PandaVideo (ou do player Vimeo)
       try {
         let msgData = event.data;
         if (typeof msgData === 'string' && msgData.startsWith('{')) {
           msgData = JSON.parse(msgData);
         }
 
+        const currentFrame = document.getElementById(`panda-${activeVideo.id}`) as HTMLIFrameElement | null;
+        const fromCurrentFrame = !!currentFrame && currentFrame.contentWindow === event.source;
+
+        // Eventos do Vimeo (player.js) chegam como { event, data }: traduz para o formato do Panda.
+        if (fromCurrentFrame && typeof msgData?.event === 'string' && !msgData.event.startsWith('panda_')) {
+          const data = (msgData.data || {}) as { seconds?: number; duration?: number; playbackRate?: number };
+          switch (msgData.event) {
+            case 'play':
+              msgData = { message: 'panda_play' };
+              break;
+            case 'pause':
+              msgData = { message: 'panda_pause', currentTime: data.seconds };
+              break;
+            case 'timeupdate':
+              msgData = { message: 'panda_timeupdate', currentTime: data.seconds, duration: data.duration, speed: data.playbackRate };
+              break;
+            case 'ended':
+              msgData = { message: 'panda_ended' };
+              break;
+            case 'seeked':
+              msgData = { message: 'panda_seeked', currentTime: data.seconds };
+              break;
+            default:
+              msgData = null;
+          }
+        }
+
         if (tracker && msgData?.message && typeof msgData.message === 'string') {
-          const frame = document.getElementById(`panda-${activeVideo.id}`) as HTMLIFrameElement | null;
-          if (frame?.contentWindow === event.source) tracker.handle(activeVideo.id, lessonId || 'mod1-1', msgData, activeVideo.duration || undefined);
+          if (fromCurrentFrame) tracker.handle(activeVideo.id, lessonId || 'mod1-1', msgData, activeVideo.duration || undefined);
         }
 
         const isEnded =
@@ -299,7 +339,7 @@ function PandaPlaylistPlayerInner({
   const playFromPoster = () => {
     setPosterHiddenKey(currentKey);
     const frame = document.getElementById(`panda-${activeVideo.id}`) as HTMLIFrameElement | null;
-    frame?.contentWindow?.postMessage({ type: 'play' }, '*');
+    frame?.contentWindow?.postMessage(isVimeo ? { method: 'play' } : { type: 'play' }, '*');
   };
   const isPlayerLoading = !tracker || loadedKey !== currentKey;
 
@@ -317,11 +357,10 @@ function PandaPlaylistPlayerInner({
   );
 
   // URL do iframe com parâmetro autoplay dinâmico e sem logo
-  const isVimeo = activeVideo.embed_url.includes('player.vimeo.com');
   const embedSrc = isVimeo
     ? `${activeVideo.embed_url}${
         autoPlayNext ? `${activeVideo.embed_url.includes('?') ? '&' : '?'}autoplay=1` : ''
-      }`
+      }${startAt > 0 ? `#t=${Math.floor(startAt)}s` : ''}`
     : `${activeVideo.embed_url}${
         activeVideo.default_subtitle ? `&defaultSubtitle=${encodeURIComponent(activeVideo.default_subtitle)}` : ''
       }${

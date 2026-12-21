@@ -89,7 +89,8 @@ async function fetchVideoOEmbedRemote(videoId: string): Promise<PandaVideoInfo> 
       id: videoId,
       title: cleanVideoTitle(data.title || fallback.title || 'Vídeo da aula'),
       thumbnail_url: thumb,
-      poster_url: thumb,
+      // O Vimeo desenha a própria capa no player; não usamos a capa própria por cima.
+      poster_url: '',
       duration,
       duration_formatted: formatDuration(duration),
       embed_url: vimeoEmbedUrl(videoId, seed.vimeoHash),
