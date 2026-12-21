@@ -317,13 +317,18 @@ function PandaPlaylistPlayerInner({
   );
 
   // URL do iframe com parâmetro autoplay dinâmico e sem logo
-  const embedSrc = `${activeVideo.embed_url}${
-    activeVideo.default_subtitle ? `&defaultSubtitle=${encodeURIComponent(activeVideo.default_subtitle)}` : ''
-  }${
-    autoPlayNext ? '&autoplay=true' : ''
-  }${
-    startAt > 0 ? `&startTime=${startAt}` : ''
-  }&color=${PLAYER_COLOR}&saveProgress=false&alternativeProgress=false&disableForward=false&initQuality=2160p&controls=play-large,play,progress,current-time,mute,volume,captions,settings,pip,airplay,cast,fullscreen`;
+  const isVimeo = activeVideo.embed_url.includes('player.vimeo.com');
+  const embedSrc = isVimeo
+    ? `${activeVideo.embed_url}${
+        autoPlayNext ? `${activeVideo.embed_url.includes('?') ? '&' : '?'}autoplay=1` : ''
+      }`
+    : `${activeVideo.embed_url}${
+        activeVideo.default_subtitle ? `&defaultSubtitle=${encodeURIComponent(activeVideo.default_subtitle)}` : ''
+      }${
+        autoPlayNext ? '&autoplay=true' : ''
+      }${
+        startAt > 0 ? `&startTime=${startAt}` : ''
+      }&color=${PLAYER_COLOR}&saveProgress=false&alternativeProgress=false&disableForward=false&initQuality=2160p&controls=play-large,play,progress,current-time,mute,volume,captions,settings,pip,airplay,cast,fullscreen`;
 
   return (
     <div className="w-full bg-[#121318] border border-white/10 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden selection:bg-[#0071e3] selection:text-white transition-all">

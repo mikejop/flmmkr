@@ -31,8 +31,25 @@ function cleanVideoTitle(title: string): string {
   return title.replace(/\s*-\s*Parte\s*0[12]\s*$/i, '').trim();
 }
 
+function vimeoEmbedUrl(videoId: string, hash?: string): string {
+  return `https://player.vimeo.com/video/${videoId}${hash ? `?h=${encodeURIComponent(hash)}` : ''}`;
+}
+
 function fallbackInfo(videoId: string): PandaVideoInfo {
   const seed = findLessonVideo(videoId);
+  if (seed?.provider === 'vimeo') {
+    const duration = seed.duration || 0;
+    return {
+      id: videoId,
+      title: cleanVideoTitle(seed.title || `Vídeo ${videoId}`),
+      thumbnail_url: '',
+      poster_url: '',
+      duration,
+      duration_formatted: formatDuration(duration),
+      embed_url: vimeoEmbedUrl(videoId, seed.vimeoHash),
+      part_label: seed.partLabel,
+    };
+  }
   const fallback: Partial<PandaVideoInfo> = {
     title: seed?.title || `Vídeo ${videoId.substring(0, 8)}`,
     thumbnail_url: pandaThumbnailUrl(videoId),
@@ -54,9 +71,32 @@ function fallbackInfo(videoId: string): PandaVideoInfo {
   };
 }
 
-/** Busca no Panda. Em falha LANÇA o erro, para o cache compartilhado nunca guardar o resultado degradado. */
+/** Busca no Panda ou Vimeo. Em falha LANÇA o erro, para o cache compartilhado nunca guardar o resultado degradado. */
 async function fetchVideoOEmbedRemote(videoId: string): Promise<PandaVideoInfo> {
+  const seed = findLessonVideo(videoId);
   const fallback = fallbackInfo(videoId);
+  if (seed?.provider === 'vimeo') {
+    const vimeoPageUrl = `https://vimeo.com/${videoId}${seed.vimeoHash ? `/${seed.vimeoHash}` : ''}`;
+    const res = await fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(vimeoPageUrl)}`, {
+      headers: { Accept: 'application/json' },
+      next: { revalidate: 3600 }
+    });
+    if (!res.ok) throw new Error(`Vimeo API error status ${res.status}`);
+    const data = await res.json();
+    const duration = Number(data.duration) || fallback.duration || 0;
+    const thumb = typeof data.thumbnail_url === 'string' ? data.thumbnail_url : '';
+    return {
+      id: videoId,
+      title: cleanVideoTitle(data.title || fallback.title || 'Vídeo da aula'),
+      thumbnail_url: thumb,
+      poster_url: thumb,
+      duration,
+      duration_formatted: formatDuration(duration),
+      embed_url: vimeoEmbedUrl(videoId, seed.vimeoHash),
+      part_label: fallback.part_label
+    };
+  }
+
   const oembedUrl = `https://api-v2.pandavideo.com.br/oembed?url=https://player-vz-5bb7b1c1-d28.tv.pandavideo.com.br/embed/?v=${videoId}`;
   const res = await fetch(oembedUrl, {
     headers: { Accept: 'application/json' },
@@ -122,6 +162,10 @@ export async function GET(req: NextRequest) {
     const videos = await Promise.all(ids.map((id) => fetchVideoOEmbed(id)));
     // Marca d'água DRM com o nome e o e-mail do aluno (válida por 2 h). O ID do vídeo só sai daqui para quem tem acesso.
     const withAccess = await Promise.all(videos.map(async (video) => {
+      const seed = findLessonVideo(video.id);
+      if (seed?.provider === 'vimeo') {
+        return { ...video, default_subtitle: seed.defaultSubtitle };
+      }
       // Token por aluno e por vídeo no Redis; o cache dura 10 min menos que o token, então nunca entrega um token quase vencido.
       const key = drmKey(user.id, video.id);
       let drmToken = await cacheGet<string>(key);

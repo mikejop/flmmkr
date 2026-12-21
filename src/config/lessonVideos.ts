@@ -12,6 +12,10 @@ export interface LessonVideoSeed {
   id: string;
   title: string;
   partLabel?: string;
+  /** Provedor do vídeo (padrão: 'panda'). */
+  provider?: 'panda' | 'vimeo';
+  /** Hash de privacidade do Vimeo (ex.: vimeo.com/ID/HASH). */
+  vimeoHash?: string;
   /** Duração conhecida em segundos (a API do Panda confirma depois). */
   duration?: number;
   /** Legenda padrão do embed, quando o vídeo tiver. */
@@ -27,6 +31,8 @@ export const LESSON_VIDEOS: Record<string, LessonVideoSeed[]> = {
   ],
   'mod1-analise-tecnica': [
     { id: 'c9f6f93e-36fb-46c0-a414-d2387c356809', title: 'Análise Técnica — Profundidade de bits' },
+    { id: '1256938436', provider: 'vimeo', title: 'Análise da Imagem — Aula 01' },
+    { id: '1256938435', provider: 'vimeo', vimeoHash: '85dd2ed812', title: 'Análise da Imagem — Aula 02' },
   ],
   'mod1-2': [
     { id: 'daedd222-f8da-4bf6-8a22-2c94904c6ed3', title: 'Gerenciamento de Cores', partLabel: 'Parte 01', defaultSubtitle: 'pt-BR' },
